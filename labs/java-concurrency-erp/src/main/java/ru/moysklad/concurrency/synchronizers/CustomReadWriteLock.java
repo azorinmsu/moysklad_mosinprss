@@ -1,7 +1,7 @@
 package ru.moysklad.concurrency.synchronizers;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Блокировка чтения и записи для каталога товаров: много читателей цен,
@@ -25,10 +25,10 @@ import java.util.Map;
  */
 public class CustomReadWriteLock {
 
-    private int readers;
-    private final Map<Thread, Integer> readHolders = new HashMap<>();
+    private volatile int readers;
+    private final Map<Thread, Integer> readHolders = new ConcurrentHashMap<>();
     private Thread writer;
-    private int waitingWriters;
+    private volatile int waitingWriters;
 
     public synchronized void lockRead() throws InterruptedException {
         while (writer != null || waitingWriters > 0)

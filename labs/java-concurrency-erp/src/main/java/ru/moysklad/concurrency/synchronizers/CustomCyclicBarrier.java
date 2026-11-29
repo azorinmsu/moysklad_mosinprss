@@ -25,7 +25,7 @@ import java.util.concurrent.TimeoutException;
  */
 public class CustomCyclicBarrier {
 
-    private final int parties;
+    private volatile int parties;
     private Generation generation = new Generation();
 
     private static final class Generation {
@@ -34,9 +34,9 @@ public class CustomCyclicBarrier {
     }
 
     public CustomCyclicBarrier(int parties) {
-        if (parties <= 0) {
+        if (parties <= 0)
             throw new IllegalArgumentException("parties must be positive");
-        }
+
         this.parties = parties;
     }
 

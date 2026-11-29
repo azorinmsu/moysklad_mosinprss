@@ -1,5 +1,9 @@
 package ru.moysklad.concurrency.synchronizers;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * Защёлка обратного отсчёта для ожидания загрузки остатков со всех складов.
  *
@@ -17,45 +21,65 @@ package ru.moysklad.concurrency.synchronizers;
  * <p>Не делегируйте работу {@link java.util.concurrent.CountDownLatch}.
  * Допустимы {@code synchronized}, {@code wait}, {@code notifyAll}.
  */
+
+// переписал через локи
 public class CustomCountDownLatch {
 
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition opened = lock.newCondition();
     private long count;
 
     public CustomCountDownLatch(int count) {
-        if (count < 0) {
+        if (count < 0)
             throw new IllegalArgumentException("count < 0");
-        }
+
         this.count = count;
     }
 
-    public synchronized void await() throws InterruptedException {
-        while (count > 0) {
-            wait();
+    public void await() throws InterruptedException {
+        lock.lockInterruptibly();
+        try {
+            while (count > 0)
+                opened.await();
+        } finally {
+            lock.unlock();
         }
-
     }
 
-    public synchronized boolean await(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException {
+    public boolean await(long timeout, TimeUnit unit) throws InterruptedException {
         long remaining = unit.toNanos(timeout);
-        while (count > 0) {
-            if (remaining <= 0)
-                return false;
-            long started = System.nanoTime();
-            wait(remaining / 1_000_000L, (int) (remaining % 1_000_000L));
-            remaining -= System.nanoTime() - started;
-        }
-        return true;
-    }
-
-    public synchronized void countDown() {
-        if (count > 0) {
-            count--;
-            if (count == 0)
-                notifyAll();
+        lock.lockInterruptibly();
+        try {
+            while (count > 0) {
+                if (remaining <= 0)
+                    return false;
+                remaining = opened.awaitNanos(remaining);
+            }
+            return true;
+        } finally {
+            lock.unlock();
         }
     }
 
-    public synchronized long getCount() {
-        return this.count;
+    public void countDown() {
+        lock.lock();
+        try {
+            if (count > 0) {
+                count--;
+                if (count == 0)
+                    opened.signalAll();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public long getCount() {
+        lock.lock();
+        try {
+            return count;
+        } finally {
+            lock.unlock();
+        }
     }
 }

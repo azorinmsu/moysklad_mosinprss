@@ -18,19 +18,17 @@ package ru.moysklad.concurrency.synchronizers;
  */
 public class CustomSemaphore {
 
-    public int permits;
+    private volatile int permits;
 
     public CustomSemaphore(int permits) {
-        if (permits < 0) {
+        if (permits < 0)
             throw new IllegalArgumentException("permits < 0");
-        }
         this.permits = permits;
     }
 
     public synchronized void acquire() throws InterruptedException {
-        while (permits == 0) {
+        while (permits == 0)
             wait();
-        }
         permits--;
     }
 
@@ -44,9 +42,9 @@ public class CustomSemaphore {
     public synchronized boolean tryAcquire(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException {
         long remaining = unit.toNanos(timeout);
         while (permits == 0) {
-            if (remaining <= 0) {
+            if (remaining <= 0)
                 return false;
-            }
+
             long started = System.nanoTime();
             wait(remaining / 1_000_000L, (int) (remaining % 1_000_000L));
             remaining -= System.nanoTime() - started;
