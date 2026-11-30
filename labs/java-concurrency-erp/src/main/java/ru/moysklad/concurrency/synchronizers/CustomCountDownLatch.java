@@ -1,5 +1,9 @@
 package ru.moysklad.concurrency.synchronizers;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * Защёлка обратного отсчёта для ожидания загрузки остатков со всех складов.
  *
@@ -17,27 +21,65 @@ package ru.moysklad.concurrency.synchronizers;
  * <p>Не делегируйте работу {@link java.util.concurrent.CountDownLatch}.
  * Допустимы {@code synchronized}, {@code wait}, {@code notifyAll}.
  */
+
+// переписал через локи
 public class CustomCountDownLatch {
 
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition opened = lock.newCondition();
+    private volatile long count;
+
     public CustomCountDownLatch(int count) {
-        if (count < 0) {
+        if (count < 0)
             throw new IllegalArgumentException("count < 0");
-        }
+
+        this.count = count;
     }
 
     public void await() throws InterruptedException {
-        throw new UnsupportedOperationException("SYNC-01");
+        lock.lockInterruptibly();
+        try {
+            while (count > 0)
+                opened.await();
+        } finally {
+            lock.unlock();
+        }
     }
 
-    public boolean await(long timeout, java.util.concurrent.TimeUnit unit) throws InterruptedException {
-        throw new UnsupportedOperationException("SYNC-01");
+    public boolean await(long timeout, TimeUnit unit) throws InterruptedException {
+        long remaining = unit.toNanos(timeout);
+        lock.lockInterruptibly();
+        try {
+            while (count > 0) {
+                if (remaining <= 0)
+                    return false;
+                remaining = opened.awaitNanos(remaining);
+            }
+            return true;
+        } finally {
+            lock.unlock();
+        }
     }
 
     public void countDown() {
-        throw new UnsupportedOperationException("SYNC-01");
+        lock.lock();
+        try {
+            if (count > 0) {
+                count--;
+                if (count == 0)
+                    opened.signalAll();
+            }
+        } finally {
+            lock.unlock();
+        }
     }
 
     public long getCount() {
-        throw new UnsupportedOperationException("SYNC-01");
+        lock.lock();
+        try {
+            return count;
+        } finally {
+            lock.unlock();
+        }
     }
 }
