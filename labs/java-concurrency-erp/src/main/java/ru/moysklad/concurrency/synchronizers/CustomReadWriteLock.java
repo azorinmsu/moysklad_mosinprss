@@ -2,6 +2,8 @@ package ru.moysklad.concurrency.synchronizers;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Блокировка чтения и записи для каталога товаров: много читателей цен,
@@ -25,15 +27,15 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class CustomReadWriteLock {
 
-    private volatile int readers;
+    private final AtomicInteger readers = new AtomicInteger();
     private final Map<Thread, Integer> readHolders = new ConcurrentHashMap<>();
-    private Thread writer;
-    private volatile int waitingWriters;
+    private final AtomicReference<Thread> writer = new AtomicReference<>();
+    private final AtomicInteger waitingWriters = new AtomicInteger();
 
     public synchronized void lockRead() throws InterruptedException {
-        while (writer != null || waitingWriters > 0)
+        while (writer.get() != null || waitingWriters.get() > 0)
             wait();
-        readers++;
+        readers.incrementAndGet();
         readHolders.merge(Thread.currentThread(), 1, Integer::sum);
     }
 
@@ -42,36 +44,36 @@ public class CustomReadWriteLock {
         Integer held = readHolders.get(self);
         if (held == null)
             throw new IllegalMonitorStateException("Блокировка чтения не удерживается: " + self.getName());
-        readers--;
+        readers.decrementAndGet();
 
         if (held == 1)
             readHolders.remove(self);
         else
             readHolders.put(self, held - 1);
 
-        if (readers == 0)
+        if (readers.get() == 0)
             notifyAll();
     }
 
     public synchronized void lockWrite() throws InterruptedException {
         Thread self = Thread.currentThread();
-        waitingWriters++;
+        waitingWriters.incrementAndGet();
         try {
-            while (writer != null || readers > 0) {
+            while (writer.get() != null || readers.get() > 0) {
                 wait();
             }
-            writer = self;
+            writer.set(self);
         } finally {
-            waitingWriters--;
+            waitingWriters.decrementAndGet();
             notifyAll();
         }
     }
 
     public synchronized void unlockWrite() {
-        if (writer != Thread.currentThread())
+        if (writer.get() != Thread.currentThread())
             throw new IllegalMonitorStateException(
                     "Блокировка записи не удерживается: " + Thread.currentThread().getName());
-        writer = null;
+        writer.set(null);
         notifyAll();
     }
 }
