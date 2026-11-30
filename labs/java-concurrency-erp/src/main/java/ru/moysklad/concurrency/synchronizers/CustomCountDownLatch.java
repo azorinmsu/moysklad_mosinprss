@@ -27,7 +27,7 @@ public class CustomCountDownLatch {
 
     private final ReentrantLock lock = new ReentrantLock();
     private final Condition opened = lock.newCondition();
-    private long count;
+    private volatile long count;
 
     public CustomCountDownLatch(int count) {
         if (count < 0)
