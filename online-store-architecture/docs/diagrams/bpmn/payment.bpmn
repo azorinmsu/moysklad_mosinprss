@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Payment" targetNamespace="https://example.com/task9/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1">
+  <bpmn:error id="Error_Payment_BUSINESS_REJECTED" name="Отказ операции" errorCode="BUSINESS_REJECTED" />
+  <bpmn:error id="Error_Payment_INTEGRATION_FAILURE" name="Ошибка интеграции" errorCode="INTEGRATION_FAILURE" />
+  <bpmn:process id="Process_Payment" name="BP-04. Оплата" isExecutable="false">
+    <bpmn:documentation>Архитектурная модель BPMN 2.0 для Camunda Modeler. Не предназначена для развёртывания без реализации задач. BP-04. Оплата. Источник: docs/business/business-processes.md. Сетевой таймаут не доказывает отсутствие внешнего эффекта; повтор использует прежний ключ.</bpmn:documentation>
+    <bpmn:startEvent id="Payment_start" name="Запрос оплаты">
+      <bpmn:outgoing>Payment_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Payment_start_message" messageRef="Message_Payment_start" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Payment_guard" name="Проверить резерв, срок&#10;и предыдущую оплату">
+      <bpmn:incoming>Payment_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Payment_allowed" name="Можно начинать?" default="Payment_Flow_5">
+      <bpmn:incoming>Payment_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Payment_reject" name="Вернуть причину;&#10;проверить прежнюю оплату">
+      <bpmn:incoming>Payment_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Payment_rejectEnd" name="Нового списания нет">
+      <bpmn:incoming>Payment_Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Payment_record" name="Сохранить идентификатор&#10;и намерение оплаты">
+      <bpmn:incoming>Payment_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Payment_charge" name="Выполнить оплату&#10;с прежним ключом">
+      <bpmn:incoming>Payment_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Payment_money" name="Результат денег?" default="Payment_Flow_8">
+      <bpmn:incoming>Payment_Flow_7</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Payment_cancel" name="Отмена уже начата?" default="Payment_Flow_10">
+      <bpmn:incoming>Payment_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Payment_account" name="Создать / сверить&#10;paymentin по syncId">
+      <bpmn:incoming>Payment_Flow_10</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Payment_accounted" name="Учёт подтверждён?" default="Payment_Flow_12">
+      <bpmn:incoming>Payment_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_31</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Payment_ready" name="Разрешить комплектацию">
+      <bpmn:incoming>Payment_Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_13</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Payment_ok" name="PAID • учёт подтверждён">
+      <bpmn:incoming>Payment_Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Payment_declined" name="Записать DECLINED;&#10;проверить срок резерва">
+      <bpmn:incoming>Payment_Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Payment_expired" name="Срок истёк?" default="Payment_Flow_16">
+      <bpmn:incoming>Payment_Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_16</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Payment_again" name="Показать возможность&#10;новой попытки">
+      <bpmn:incoming>Payment_Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_17</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Payment_againEnd" name="Оплата отклонена">
+      <bpmn:incoming>Payment_Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Payment_cancelCall" name="BP-07: отмена и&#10;нужная компенсация">
+      <bpmn:incoming>Payment_Flow_18</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Payment_cancelEnd" name="Отмена обрабатывается">
+      <bpmn:incoming>Payment_Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Payment_query" name="Запросить результат&#10;исходной оплаты">
+      <bpmn:incoming>Payment_Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_25</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Payment_known" name="Результат установлен?" default="Payment_Flow_27">
+      <bpmn:incoming>Payment_Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_26</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Payment_age" name="Ожидание ≥ 5 мин?" default="Payment_Flow_30">
+      <bpmn:incoming>Payment_Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_28</bpmn:outgoing>
+      <bpmn:outgoing>Payment_Flow_30</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Payment_incident" name="Инцидент; сохранить&#10;обязательство сверки">
+      <bpmn:incoming>Payment_Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_29</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="Payment_retryAccount" name="Сохранить PAID;&#10;пауза и сверка учёта">
+      <bpmn:incoming>Payment_Flow_31</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Payment_aWait" name="Повтор с паузой&#10;до 60 с / 429">
+      <bpmn:incoming>Payment_Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_34</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Payment_aWait_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${retryDelayIso}</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Payment_review" name="BP-09: сверить сумму,&#10;валюту и основание">
+      <bpmn:incoming>Payment_Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_36</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Payment_reviewEnd" name="Оплачено; учёт&#10;требует администратора">
+      <bpmn:incoming>Payment_Flow_36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Payment_paid" name="Зафиксировать PAID&#10;и команду paymentin">
+      <bpmn:incoming>Payment_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Payment_unknown" name="PAYMENT_UNKNOWN;&#10;запретить новое списание">
+      <bpmn:incoming>Payment_Flow_21</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Payment_wait" name="Сверка раз в 1 мин">
+      <bpmn:incoming>Payment_Flow_23</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_29</bpmn:incoming>
+      <bpmn:incoming>Payment_Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Payment_Flow_24</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Payment_wait_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT1M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:boundaryEvent id="Payment_timeout" name="10 с: исход неизвестен" attachedToRef="Payment_charge">
+      <bpmn:outgoing>Payment_Flow_22</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Payment_timeout_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Payment_aTimeout" name="10 с: исход учёта неизвестен" attachedToRef="Payment_account">
+      <bpmn:outgoing>Payment_Flow_32</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Payment_aTimeout_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Payment_aFail" name="Ошибка данных учёта" attachedToRef="Payment_account">
+      <bpmn:outgoing>Payment_Flow_35</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Payment_aFail_error" errorRef="Error_Payment_BUSINESS_REJECTED" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Payment_Flow_1" sourceRef="Payment_start" targetRef="Payment_guard" />
+    <bpmn:sequenceFlow id="Payment_Flow_2" sourceRef="Payment_guard" targetRef="Payment_allowed" />
+    <bpmn:sequenceFlow id="Payment_Flow_3" name="Нет" sourceRef="Payment_allowed" targetRef="Payment_reject">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${allowed_to_reject}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_5" name="Да" sourceRef="Payment_allowed" targetRef="Payment_record" />
+    <bpmn:sequenceFlow id="Payment_Flow_4" sourceRef="Payment_reject" targetRef="Payment_rejectEnd" />
+    <bpmn:sequenceFlow id="Payment_Flow_6" sourceRef="Payment_record" targetRef="Payment_charge" />
+    <bpmn:sequenceFlow id="Payment_Flow_7" sourceRef="Payment_charge" targetRef="Payment_money" />
+    <bpmn:sequenceFlow id="Payment_Flow_26" name="Да" sourceRef="Payment_known" targetRef="Payment_money">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${known_to_money}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_8" name="Успех" sourceRef="Payment_money" targetRef="Payment_paid" />
+    <bpmn:sequenceFlow id="Payment_Flow_14" name="Отказ" sourceRef="Payment_money" targetRef="Payment_declined">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${money_to_declined}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_21" name="Неизвестно" sourceRef="Payment_money" targetRef="Payment_unknown">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${money_to_unknown}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_9" sourceRef="Payment_paid" targetRef="Payment_cancel" />
+    <bpmn:sequenceFlow id="Payment_Flow_10" name="Нет" sourceRef="Payment_cancel" targetRef="Payment_account" />
+    <bpmn:sequenceFlow id="Payment_Flow_19" name="Да / поздний успех" sourceRef="Payment_cancel" targetRef="Payment_cancelCall">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${cancel_to_cancelCall}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_34" sourceRef="Payment_aWait" targetRef="Payment_account" />
+    <bpmn:sequenceFlow id="Payment_Flow_11" sourceRef="Payment_account" targetRef="Payment_accounted" />
+    <bpmn:sequenceFlow id="Payment_Flow_12" name="Да" sourceRef="Payment_accounted" targetRef="Payment_ready" />
+    <bpmn:sequenceFlow id="Payment_Flow_31" name="Нет" sourceRef="Payment_accounted" targetRef="Payment_retryAccount">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${accounted_to_retryAccount}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_13" sourceRef="Payment_ready" targetRef="Payment_ok" />
+    <bpmn:sequenceFlow id="Payment_Flow_15" sourceRef="Payment_declined" targetRef="Payment_expired" />
+    <bpmn:sequenceFlow id="Payment_Flow_16" name="Нет" sourceRef="Payment_expired" targetRef="Payment_again" />
+    <bpmn:sequenceFlow id="Payment_Flow_18" name="Да" sourceRef="Payment_expired" targetRef="Payment_cancelCall">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${expired_to_cancelCall}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_17" sourceRef="Payment_again" targetRef="Payment_againEnd" />
+    <bpmn:sequenceFlow id="Payment_Flow_20" sourceRef="Payment_cancelCall" targetRef="Payment_cancelEnd" />
+    <bpmn:sequenceFlow id="Payment_Flow_24" sourceRef="Payment_wait" targetRef="Payment_query" />
+    <bpmn:sequenceFlow id="Payment_Flow_25" sourceRef="Payment_query" targetRef="Payment_known" />
+    <bpmn:sequenceFlow id="Payment_Flow_27" name="Нет" sourceRef="Payment_known" targetRef="Payment_age" />
+    <bpmn:sequenceFlow id="Payment_Flow_30" name="Нет" sourceRef="Payment_age" targetRef="Payment_wait" />
+    <bpmn:sequenceFlow id="Payment_Flow_28" name="Да" sourceRef="Payment_age" targetRef="Payment_incident">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${age_to_incident}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Payment_Flow_29" sourceRef="Payment_incident" targetRef="Payment_wait" />
+    <bpmn:sequenceFlow id="Payment_Flow_32" sourceRef="Payment_aTimeout" targetRef="Payment_retryAccount" />
+    <bpmn:sequenceFlow id="Payment_Flow_33" sourceRef="Payment_retryAccount" targetRef="Payment_aWait" />
+    <bpmn:sequenceFlow id="Payment_Flow_35" sourceRef="Payment_aFail" targetRef="Payment_review" />
+    <bpmn:sequenceFlow id="Payment_Flow_36" sourceRef="Payment_review" targetRef="Payment_reviewEnd" />
+    <bpmn:sequenceFlow id="Payment_Flow_22" sourceRef="Payment_timeout" targetRef="Payment_unknown" />
+    <bpmn:sequenceFlow id="Payment_Flow_23" sourceRef="Payment_unknown" targetRef="Payment_wait" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_Payment">
+    <bpmn:participant id="Participant_Payment" name="Интернет-магазин • backend, БД и обработчик обмена" processRef="Process_Payment" />
+    <bpmn:participant id="Participant_Payment_buyer" name="Покупатель" />
+    <bpmn:participant id="Participant_Payment_pay" name="Платёжная заглушка" />
+    <bpmn:participant id="Participant_Payment_ms" name="МойСклад" />
+    <bpmn:messageFlow id="Payment_MessageFlow_37" name="Оплатить заказ" sourceRef="Participant_Payment_buyer" targetRef="Payment_start" />
+    <bpmn:messageFlow id="Payment_MessageFlow_38" name="Оплата с устойчивым ключом" sourceRef="Payment_charge" targetRef="Participant_Payment_pay" />
+    <bpmn:messageFlow id="Payment_MessageFlow_39" name="Проверить исходный платёж" sourceRef="Payment_query" targetRef="Participant_Payment_pay" />
+    <bpmn:messageFlow id="Payment_MessageFlow_40" name="Отразить оплату в учёте" sourceRef="Payment_account" targetRef="Participant_Payment_ms" />
+    <bpmn:textAnnotation id="TextAnnotation_05srwk9">
+      <bpmn:text>Здесь голову можно сломать после гпт,  поэтому переделаю</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_022mrg3" associationDirection="None" sourceRef="Payment_start" targetRef="TextAnnotation_05srwk9" />
+  </bpmn:collaboration>
+  <bpmn:message id="Message_Payment_start" name="Запрос оплаты" />
+  <bpmndi:BPMNDiagram id="Diagram_Payment">
+    <bpmndi:BPMNPlane id="Plane_Payment" bpmnElement="Collaboration_Payment">
+      <bpmndi:BPMNShape id="Participant_Payment_di" bpmnElement="Participant_Payment" isHorizontal="true">
+        <dc:Bounds x="160" y="200" width="1930" height="850" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_start_di" bpmnElement="Payment_start">
+        <dc:Bounds x="232" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="212" y="358" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_guard_di" bpmnElement="Payment_guard">
+        <dc:Bounds x="320" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_allowed_di" bpmnElement="Payment_allowed" isMarkerVisible="true">
+        <dc:Bounds x="525" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="505" y="257" width="91" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_reject_di" bpmnElement="Payment_reject">
+        <dc:Bounds x="525" y="430" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_rejectEnd_di" bpmnElement="Payment_rejectEnd">
+        <dc:Bounds x="752" y="452" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="727" y="495" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_record_di" bpmnElement="Payment_record">
+        <dc:Bounds x="620" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_charge_di" bpmnElement="Payment_charge">
+        <dc:Bounds x="830" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_money_di" bpmnElement="Payment_money" isMarkerVisible="true">
+        <dc:Bounds x="1050" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1036" y="267" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_cancel_di" bpmnElement="Payment_cancel" isMarkerVisible="true">
+        <dc:Bounds x="1365" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1337" y="255" width="106" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_account_di" bpmnElement="Payment_account">
+        <dc:Bounds x="1470" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_accounted_di" bpmnElement="Payment_accounted" isMarkerVisible="true">
+        <dc:Bounds x="1675" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1650" y="255" width="101" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_ready_di" bpmnElement="Payment_ready">
+        <dc:Bounds x="1770" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_ok_di" bpmnElement="Payment_ok">
+        <dc:Bounds x="1992" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1946" y="358" width="128" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_declined_di" bpmnElement="Payment_declined">
+        <dc:Bounds x="1110" y="600" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_expired_di" bpmnElement="Payment_expired" isMarkerVisible="true">
+        <dc:Bounds x="1330" y="615" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1324" y="665" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_again_di" bpmnElement="Payment_again">
+        <dc:Bounds x="1435" y="600" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_againEnd_di" bpmnElement="Payment_againEnd">
+        <dc:Bounds x="1722" y="622" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1693" y="665" width="94" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_cancelCall_di" bpmnElement="Payment_cancelCall">
+        <dc:Bounds x="1310" y="410" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_cancelEnd_di" bpmnElement="Payment_cancelEnd">
+        <dc:Bounds x="1582" y="432" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1537" y="475" width="127" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_query_di" bpmnElement="Payment_query">
+        <dc:Bounds x="1010" y="710" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_known_di" bpmnElement="Payment_known" isMarkerVisible="true">
+        <dc:Bounds x="1240" y="725" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1206" y="685" width="118" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_age_di" bpmnElement="Payment_age" isMarkerVisible="true">
+        <dc:Bounds x="1240" y="900" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1299.5" y="918" width="101" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_incident_di" bpmnElement="Payment_incident">
+        <dc:Bounds x="1020" y="885" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_retryAccount_di" bpmnElement="Payment_retryAccount">
+        <dc:Bounds x="1750" y="560" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_aWait_di" bpmnElement="Payment_aWait">
+        <dc:Bounds x="1992" y="582" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1968" y="625" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_review_di" bpmnElement="Payment_review">
+        <dc:Bounds x="1760" y="750" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_reviewEnd_di" bpmnElement="Payment_reviewEnd">
+        <dc:Bounds x="1992" y="772" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1947" y="815" width="127" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_paid_di" bpmnElement="Payment_paid">
+        <dc:Bounds x="1150" y="290" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_unknown_di" bpmnElement="Payment_unknown">
+        <dc:Bounds x="825" y="550" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_wait_di" bpmnElement="Payment_wait">
+        <dc:Bounds x="892" y="732" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="861" y="785" width="99" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_timeout_di" bpmnElement="Payment_timeout">
+        <dc:Bounds x="893" y="353" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="811" y="395" width="118" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_aTimeout_di" bpmnElement="Payment_aTimeout">
+        <dc:Bounds x="1503" y="353" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1481" y="395" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Payment_aFail_di" bpmnElement="Payment_aFail">
+        <dc:Bounds x="1593" y="353" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1672" y="400" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Payment_Flow_1_di" bpmnElement="Payment_Flow_1">
+        <di:waypoint x="268" y="330" />
+        <di:waypoint x="320" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_2_di" bpmnElement="Payment_Flow_2">
+        <di:waypoint x="490" y="330" />
+        <di:waypoint x="525" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_3_di" bpmnElement="Payment_Flow_3">
+        <di:waypoint x="550" y="355" />
+        <di:waypoint x="550" y="405" />
+        <di:waypoint x="610" y="405" />
+        <di:waypoint x="610" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="565" y="385" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_5_di" bpmnElement="Payment_Flow_5">
+        <di:waypoint x="575" y="330" />
+        <di:waypoint x="620" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="591" y="307" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_4_di" bpmnElement="Payment_Flow_4">
+        <di:waypoint x="695" y="470" />
+        <di:waypoint x="752" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_6_di" bpmnElement="Payment_Flow_6">
+        <di:waypoint x="790" y="330" />
+        <di:waypoint x="830" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_7_di" bpmnElement="Payment_Flow_7">
+        <di:waypoint x="1000" y="330" />
+        <di:waypoint x="1050" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_26_di" bpmnElement="Payment_Flow_26">
+        <di:waypoint x="1265" y="725" />
+        <di:waypoint x="1265" y="695" />
+        <di:waypoint x="1040" y="695" />
+        <di:waypoint x="1040" y="317" />
+        <di:waypoint x="1063" y="317" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1059" y="685" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_8_di" bpmnElement="Payment_Flow_8">
+        <di:waypoint x="1100" y="330" />
+        <di:waypoint x="1150" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1110" y="307" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_14_di" bpmnElement="Payment_Flow_14">
+        <di:waypoint x="1075" y="355" />
+        <di:waypoint x="1075" y="520" />
+        <di:waypoint x="1195" y="520" />
+        <di:waypoint x="1195" y="600" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1088" y="475" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_21_di" bpmnElement="Payment_Flow_21">
+        <di:waypoint x="1075" y="305" />
+        <di:waypoint x="1075" y="230" />
+        <di:waypoint x="910" y="230" />
+        <di:waypoint x="910" y="550" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="924" y="230" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_9_di" bpmnElement="Payment_Flow_9">
+        <di:waypoint x="1320" y="330" />
+        <di:waypoint x="1365" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_10_di" bpmnElement="Payment_Flow_10">
+        <di:waypoint x="1415" y="330" />
+        <di:waypoint x="1470" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1431" y="307" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_19_di" bpmnElement="Payment_Flow_19">
+        <di:waypoint x="1390" y="355" />
+        <di:waypoint x="1390" y="390" />
+        <di:waypoint x="1395" y="390" />
+        <di:waypoint x="1395" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1287" y="378" width="96" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_34_di" bpmnElement="Payment_Flow_34">
+        <di:waypoint x="2028" y="600" />
+        <di:waypoint x="2055" y="600" />
+        <di:waypoint x="2055" y="230" />
+        <di:waypoint x="1555" y="230" />
+        <di:waypoint x="1555" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_11_di" bpmnElement="Payment_Flow_11">
+        <di:waypoint x="1640" y="330" />
+        <di:waypoint x="1675" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_12_di" bpmnElement="Payment_Flow_12">
+        <di:waypoint x="1725" y="330" />
+        <di:waypoint x="1770" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1741" y="307" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_31_di" bpmnElement="Payment_Flow_31">
+        <di:waypoint x="1700" y="355" />
+        <di:waypoint x="1700" y="510" />
+        <di:waypoint x="1835" y="510" />
+        <di:waypoint x="1835" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1715" y="475" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_13_di" bpmnElement="Payment_Flow_13">
+        <di:waypoint x="1940" y="330" />
+        <di:waypoint x="1992" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_15_di" bpmnElement="Payment_Flow_15">
+        <di:waypoint x="1280" y="640" />
+        <di:waypoint x="1330" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_16_di" bpmnElement="Payment_Flow_16">
+        <di:waypoint x="1380" y="640" />
+        <di:waypoint x="1435" y="640" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1400" y="617" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_18_di" bpmnElement="Payment_Flow_18">
+        <di:waypoint x="1355" y="615" />
+        <di:waypoint x="1355" y="535" />
+        <di:waypoint x="1395" y="535" />
+        <di:waypoint x="1395" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1376" y="550" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_17_di" bpmnElement="Payment_Flow_17">
+        <di:waypoint x="1605" y="640" />
+        <di:waypoint x="1722" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_20_di" bpmnElement="Payment_Flow_20">
+        <di:waypoint x="1480" y="450" />
+        <di:waypoint x="1582" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_22_di" bpmnElement="Payment_Flow_22">
+        <di:waypoint x="910" y="387" />
+        <di:waypoint x="910" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_23_di" bpmnElement="Payment_Flow_23">
+        <di:waypoint x="910" y="630" />
+        <di:waypoint x="910" y="732" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_29_di" bpmnElement="Payment_Flow_29">
+        <di:waypoint x="1020" y="925" />
+        <di:waypoint x="910" y="925" />
+        <di:waypoint x="910" y="768" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_30_di" bpmnElement="Payment_Flow_30">
+        <di:waypoint x="1265" y="950" />
+        <di:waypoint x="1265" y="1010" />
+        <di:waypoint x="870" y="1010" />
+        <di:waypoint x="870" y="750" />
+        <di:waypoint x="892" y="750" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1223" y="988" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_24_di" bpmnElement="Payment_Flow_24">
+        <di:waypoint x="928" y="750" />
+        <di:waypoint x="1010" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_25_di" bpmnElement="Payment_Flow_25">
+        <di:waypoint x="1180" y="750" />
+        <di:waypoint x="1240" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_27_di" bpmnElement="Payment_Flow_27">
+        <di:waypoint x="1265" y="775" />
+        <di:waypoint x="1265" y="900" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1280" y="830" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_28_di" bpmnElement="Payment_Flow_28">
+        <di:waypoint x="1240" y="925" />
+        <di:waypoint x="1190" y="925" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1211" y="903" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_32_di" bpmnElement="Payment_Flow_32">
+        <di:waypoint x="1520" y="387" />
+        <di:waypoint x="1520" y="530" />
+        <di:waypoint x="1700" y="530" />
+        <di:waypoint x="1700" y="600" />
+        <di:waypoint x="1750" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_33_di" bpmnElement="Payment_Flow_33">
+        <di:waypoint x="1920" y="600" />
+        <di:waypoint x="1992" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_35_di" bpmnElement="Payment_Flow_35">
+        <di:waypoint x="1610" y="387" />
+        <di:waypoint x="1610" y="390" />
+        <di:waypoint x="1660" y="390" />
+        <di:waypoint x="1660" y="790" />
+        <di:waypoint x="1760" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_Flow_36_di" bpmnElement="Payment_Flow_36">
+        <di:waypoint x="1930" y="790" />
+        <di:waypoint x="1992" y="790" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Payment_buyer_di" bpmnElement="Participant_Payment_buyer" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="340" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Payment_pay_di" bpmnElement="Participant_Payment_pay" isHorizontal="true">
+        <dc:Bounds x="830" y="80" width="530" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Payment_ms_di" bpmnElement="Participant_Payment_ms" isHorizontal="true">
+        <dc:Bounds x="1470" y="80" width="590" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_022mrg3_di" bpmnElement="Association_022mrg3">
+        <di:waypoint x="252" y="348" />
+        <di:waypoint x="268" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_MessageFlow_37_di" bpmnElement="Payment_MessageFlow_37">
+        <di:waypoint x="250" y="140" />
+        <di:waypoint x="250" y="312" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="270" y="156" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_MessageFlow_38_di" bpmnElement="Payment_MessageFlow_38">
+        <di:waypoint x="915" y="290" />
+        <di:waypoint x="915" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="937" y="156" width="111" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_MessageFlow_39_di" bpmnElement="Payment_MessageFlow_39">
+        <di:waypoint x="1095" y="710" />
+        <di:waypoint x="1095" y="680" />
+        <di:waypoint x="800" y="680" />
+        <di:waypoint x="800" y="150" />
+        <di:waypoint x="1140" y="150" />
+        <di:waypoint x="1140" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="810" y="635" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Payment_MessageFlow_40_di" bpmnElement="Payment_MessageFlow_40">
+        <di:waypoint x="1555" y="290" />
+        <di:waypoint x="1555" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1574" y="156" width="127" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_05srwk9_di" bpmnElement="TextAnnotation_05srwk9">
+        <dc:Bounds x="220" y="520" width="210" height="43" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

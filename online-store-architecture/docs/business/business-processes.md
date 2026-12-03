@@ -165,7 +165,7 @@
 ### Связанные требования и диаграммы
 
 - Требования: CART, ORDER, SECURITY, INTEGRATION; БП-01–БП-04, БП-08.
-- BPMN: `checkout.puml`; sequence: `checkout-success.puml`, `checkout-insufficient-stock.puml`, `checkout-concurrent.puml`, `customerorder-create.puml`, `customerorder-timeout.puml`.
+- BPMN: `checkout.bpmn`; sequence: `checkout-success.puml`, `checkout-insufficient-stock.puml`, `checkout-concurrent.puml`, `customerorder-create.puml`, `customerorder-timeout.puml`.
 - ADR: [ADR-004](../adr/ADR-004-data-ownership.md), [ADR-011](../adr/ADR-011-reconciliation.md); темы идемпотентности, распределённых транзакций и интеграции.
 
 ## BP-04. Оплата
@@ -214,7 +214,7 @@
 ### Связанные требования и диаграммы
 
 - Требования: PAYMENT, ORDER, INTEGRATION; БП-05.
-- BPMN: `payment.puml`; sequence: `checkout-success.puml`, `cancel-paid.puml`.
+- BPMN: `payment.bpmn`; sequence: `checkout-success.puml`, `cancel-paid.puml`.
 - ADR: [ADR-004](../adr/ADR-004-data-ownership.md), [ADR-011](../adr/ADR-011-reconciliation.md); темы идемпотентности и распределённых транзакций.
 
 ## BP-05. Резервирование
@@ -266,7 +266,7 @@
 ### Связанные требования и диаграммы
 
 - Требования: STOCK, ORDER, INTEGRATION; БП-03, БП-04.
-- BPMN: `reservation.puml`; sequence: `checkout-concurrent.puml`, `customerorder-timeout.puml`.
+- BPMN: `reservation.bpmn`; sequence: `checkout-concurrent.puml`, `customerorder-timeout.puml`.
 - ADR: [ADR-004](../adr/ADR-004-data-ownership.md), [ADR-011](../adr/ADR-011-reconciliation.md); темы резервирования и конкурентного доступа.
 
 ## BP-06. Комплектация и отгрузка
@@ -317,7 +317,7 @@
 ### Связанные требования и диаграммы
 
 - Требования: SHIPMENT, ADMIN, ORDER; БП-03–БП-06.
-- BPMN: `shipment.puml`; sequence: `checkout-success.puml`, `cancel-vs-shipment.puml`.
+- BPMN: `shipment.bpmn`; sequence: `checkout-success.puml`, `cancel-vs-shipment.puml`.
 - ADR: [ADR-004](../adr/ADR-004-data-ownership.md), [ADR-011](../adr/ADR-011-reconciliation.md); темы конкурентного доступа и идемпотентности.
 
 ## BP-07. Отмена
@@ -485,7 +485,7 @@
 ### Связанные требования и диаграммы
 
 - Требования: ADMIN, ORDER, SYNC, INTEGRATION; БП-07–БП-09.
-- BPMN: взаимодействия изменения и отмены включаются в `checkout.puml`, `cancellation.puml`, `stock-sync.puml`; отдельная девятая диаграмма не требуется для изложенных ветвей.
+- BPMN: взаимодействия изменения и отмены включаются в `checkout.bpmn`, `cancellation.puml`, `stock-sync.puml`; отдельная девятая диаграмма не требуется для изложенных ветвей.
 - Sequence: `webhook-redelivery.puml`, `cancel-vs-shipment.puml`, `sync-recovery.puml`.
 - ADR: [ADR-004](../adr/ADR-004-data-ownership.md), [ADR-011](../adr/ADR-011-reconciliation.md); темы интеграции и обработки ошибок.
 

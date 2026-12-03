@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Checkout" targetNamespace="https://example.com/task9/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1">
+  <bpmn:error id="Error_Checkout_BUSINESS_REJECTED" name="Отказ операции" errorCode="BUSINESS_REJECTED" />
+  <bpmn:error id="Error_Checkout_INTEGRATION_FAILURE" name="Ошибка интеграции" errorCode="INTEGRATION_FAILURE" />
+  <bpmn:process id="Process_Checkout" name="BP-03. Оформление заказа" isExecutable="false">
+    <bpmn:documentation>Архитектурная модель BPMN 2.0 для Camunda Modeler. Не предназначена для развёртывания без реализации задач. BP-03. Оформление заказа. Источник: docs/business/business-processes.md. Сетевой таймаут не доказывает отсутствие внешнего эффекта; повтор использует прежний ключ.</bpmn:documentation>
+    <bpmn:startEvent id="Checkout_start" name="Запрос оформления">
+      <bpmn:outgoing>Checkout_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Checkout_start_message" messageRef="Message_Checkout_start" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Checkout_key" name="Результат проверки?" default="Checkout_Flow_7">
+      <bpmn:incoming>Checkout_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Checkout_Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Checkout_Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Checkout_old" name="Вернуть прежний&#10;заказ и статус">
+      <bpmn:incoming>Checkout_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="Checkout_bad" name="Показать причину&#10;отказа">
+      <bpmn:incoming>Checkout_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_badEnd" name="Заказ не принят">
+      <bpmn:incoming>Checkout_Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Checkout_data" name="Позиции допустимы?" default="Checkout_Flow_17">
+      <bpmn:incoming>Checkout_Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Checkout_Flow_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Checkout_reject" name="Сообщить недоступные&#10;позиции">
+      <bpmn:incoming>Checkout_Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_16</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_rejectEnd" name="Отказ до принятия">
+      <bpmn:incoming>Checkout_Flow_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Checkout_changed" name="Цена изменилась?" default="Checkout_Flow_20">
+      <bpmn:incoming>Checkout_Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_18</bpmn:outgoing>
+      <bpmn:outgoing>Checkout_Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Checkout_choose" name="Выбрать один склад&#10;для всего заказа">
+      <bpmn:incoming>Checkout_Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Checkout_store" name="Склад найден?" default="Checkout_Flow_24">
+      <bpmn:incoming>Checkout_Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Checkout_Flow_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Checkout_noStore" name="Предложить изменить&#10;корзину">
+      <bpmn:incoming>Checkout_Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_23</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_noStoreEnd" name="Нет подходящего склада">
+      <bpmn:incoming>Checkout_Flow_23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Checkout_save" name="Сохранить заказ, снимки&#10;и намерение обмена">
+      <bpmn:documentation>Одна локальная транзакция: проверка версии корзины, ключа и сохранение заказа. HTTP выполняется после commit.</bpmn:documentation>
+      <bpmn:incoming>Checkout_Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_25</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Checkout_contact" name="Сопоставить или создать&#10;контрагента">
+      <bpmn:documentation>Не связывать только по email. Неизвестный исход создания — сверка, без второго слепого создания.</bpmn:documentation>
+      <bpmn:incoming>Checkout_Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="Checkout_reserve" name="BP-05&#10;Подтвердить резерв" calledElement="Process_Reservation">
+      <bpmn:incoming>Checkout_Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_27</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:userTask id="Checkout_contactReview" name="BP-09: приостановить&#10;и проверить связь">
+      <bpmn:incoming>Checkout_Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_32</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Checkout_contactEnd" name="Принят, проверка&#10;администратором">
+      <bpmn:incoming>Checkout_Flow_32</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Checkout_comp" name="BP-07: снять только&#10;возникший резерв">
+      <bpmn:incoming>Checkout_Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_34</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Checkout_compEnd" name="Отказ; компенсация&#10;передана в BP-07">
+      <bpmn:incoming>Checkout_Flow_34</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Checkout_incident" name="Уведомить администратора;&#10;основной процесс ждёт">
+      <bpmn:incoming>Checkout_Flow_35</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_36</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_incidentEnd" name="Инцидент зарегистрирован">
+      <bpmn:incoming>Checkout_Flow_36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Checkout_checks" name="Проверить актуальные&#10;цены и наличие">
+      <bpmn:documentation>Получить текущие цены и актуальное наличие по складам из МойСклад. Внутренние чтения могут выполняться параллельно; задача завершается после получения обоих результатов. При ошибке любого чтения выдаётся INTEGRATION_FAILURE. Результаты используются для проверки допустимости позиций, изменения цены и выбора одного склада.</bpmn:documentation>
+      <bpmn:incoming>Checkout_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Checkout_failRead" name="Ошибка получения&#10;предложения" attachedToRef="Checkout_checks">
+      <bpmn:outgoing>Checkout_Flow_29</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Checkout_failRead_error" errorRef="Error_Checkout_INTEGRATION_FAILURE" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Checkout_failContact" name="Связь не подтверждена" attachedToRef="Checkout_contact">
+      <bpmn:outgoing>Checkout_Flow_31</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Checkout_failContact_error" errorRef="Error_Checkout_BUSINESS_REJECTED" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Checkout_Flow_1" sourceRef="Checkout_start" targetRef="Checkout_validate" />
+    <bpmn:sequenceFlow id="Checkout_Flow_2" sourceRef="Checkout_validate" targetRef="Checkout_key" />
+    <bpmn:sequenceFlow id="Checkout_Flow_3" name="Тот же запрос" sourceRef="Checkout_key" targetRef="Checkout_old">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${key_to_old}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Checkout_Flow_5" name="Неверные данные" sourceRef="Checkout_key" targetRef="Checkout_bad">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${key_to_bad}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Checkout_Flow_7" name="Новый" sourceRef="Checkout_key" targetRef="Checkout_checks" />
+    <bpmn:sequenceFlow id="Checkout_Flow_4" sourceRef="Checkout_old" targetRef="Checkout_oldEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_6" sourceRef="Checkout_bad" targetRef="Checkout_badEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_14" sourceRef="Checkout_checks" targetRef="Checkout_data" />
+    <bpmn:sequenceFlow id="Checkout_Flow_15" name="Нет" sourceRef="Checkout_data" targetRef="Checkout_reject">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${data_to_reject}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Checkout_Flow_17" name="Да" sourceRef="Checkout_data" targetRef="Checkout_changed" />
+    <bpmn:sequenceFlow id="Checkout_Flow_16" sourceRef="Checkout_reject" targetRef="Checkout_rejectEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_18" name="Да" sourceRef="Checkout_changed" targetRef="Checkout_quote">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${changed_to_quote}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Checkout_Flow_20" name="Нет" sourceRef="Checkout_changed" targetRef="Checkout_choose" />
+    <bpmn:sequenceFlow id="Checkout_Flow_19" sourceRef="Checkout_quote" targetRef="Checkout_quoteEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_21" sourceRef="Checkout_choose" targetRef="Checkout_store" />
+    <bpmn:sequenceFlow id="Checkout_Flow_22" name="Нет" sourceRef="Checkout_store" targetRef="Checkout_noStore">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${store_to_noStore}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Checkout_Flow_24" name="Да" sourceRef="Checkout_store" targetRef="Checkout_save" />
+    <bpmn:sequenceFlow id="Checkout_Flow_23" sourceRef="Checkout_noStore" targetRef="Checkout_noStoreEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_25" sourceRef="Checkout_save" targetRef="Checkout_contact" />
+    <bpmn:sequenceFlow id="Checkout_Flow_26" sourceRef="Checkout_contact" targetRef="Checkout_reserve" />
+    <bpmn:sequenceFlow id="Checkout_Flow_27" sourceRef="Checkout_reserve" targetRef="Checkout_ready" />
+    <bpmn:sequenceFlow id="Checkout_Flow_28" sourceRef="Checkout_ready" targetRef="Checkout_ok" />
+    <bpmn:sequenceFlow id="Checkout_Flow_29" sourceRef="Checkout_failRead" targetRef="Checkout_unavail" />
+    <bpmn:sequenceFlow id="Checkout_Flow_30" sourceRef="Checkout_unavail" targetRef="Checkout_unavailEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_31" sourceRef="Checkout_failContact" targetRef="Checkout_contactReview" />
+    <bpmn:sequenceFlow id="Checkout_Flow_32" sourceRef="Checkout_contactReview" targetRef="Checkout_contactEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_33" sourceRef="Checkout_reserveError" targetRef="Checkout_comp" />
+    <bpmn:sequenceFlow id="Checkout_Flow_34" sourceRef="Checkout_comp" targetRef="Checkout_compEnd" />
+    <bpmn:sequenceFlow id="Checkout_Flow_35" sourceRef="Checkout_reminder" targetRef="Checkout_incident" />
+    <bpmn:sequenceFlow id="Checkout_Flow_36" sourceRef="Checkout_incident" targetRef="Checkout_incidentEnd" />
+    <bpmn:endEvent id="Checkout_oldEnd" name="Повтор обработан">
+      <bpmn:incoming>Checkout_Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Checkout_unavail" name="Сохранить корзину;&#10;сообщить о недоступности">
+      <bpmn:incoming>Checkout_Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_30</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_unavailEnd" name="Повторить оформление&#10;после восстановления">
+      <bpmn:incoming>Checkout_Flow_30</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Checkout_validate" name="Проверить пользователя,&#10;корзину и ключ">
+      <bpmn:incoming>Checkout_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Checkout_ready" name="Показать заказ&#10;и открыть оплату">
+      <bpmn:incoming>Checkout_Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_28</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="Checkout_quote" name="Предложить новый расчёт&#10;и подтверждение">
+      <bpmn:incoming>Checkout_Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Checkout_Flow_19</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Checkout_quoteEnd" name="Ожидается новый запрос&#10;с подтверждённой ценой">
+      <bpmn:incoming>Checkout_Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="Checkout_reserveError" name="Окончательный отказ" attachedToRef="Checkout_reserve">
+      <bpmn:outgoing>Checkout_Flow_33</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Checkout_reserveError_error" errorRef="Error_Checkout_BUSINESS_REJECTED" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Checkout_reminder" name="5 мин ожидания" cancelActivity="false" attachedToRef="Checkout_reserve">
+      <bpmn:outgoing>Checkout_Flow_35</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Checkout_reminder_timer">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT5M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="Checkout_ok" name="RESERVED / UNPAID">
+      <bpmn:incoming>Checkout_Flow_28</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_Checkout">
+    <bpmn:participant id="Participant_Checkout" name="Интернет-магазин • backend, БД и обработчик обмена" processRef="Process_Checkout" />
+    <bpmn:participant id="Participant_Checkout_buyer" name="Покупатель" />
+    <bpmn:participant id="Participant_Checkout_ms" name="МойСклад • Remap API" />
+    <bpmn:messageFlow id="Checkout_MessageFlow_37" name="Оформить покупку" sourceRef="Participant_Checkout_buyer" targetRef="Checkout_start" />
+    <bpmn:messageFlow id="Checkout_MessageFlow_38" name="Получить цены и наличие" sourceRef="Checkout_checks" targetRef="Participant_Checkout_ms" />
+  </bpmn:collaboration>
+  <bpmn:message id="Message_Checkout_start" name="Запрос оформления" />
+  <bpmndi:BPMNDiagram id="Diagram_Checkout">
+    <bpmndi:BPMNPlane id="Plane_Checkout" bpmnElement="Collaboration_Checkout">
+      <bpmndi:BPMNShape id="Participant_Checkout_di" bpmnElement="Participant_Checkout" isHorizontal="true">
+        <dc:Bounds x="160" y="180" width="2000" height="1320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_start_di" bpmnElement="Checkout_start">
+        <dc:Bounds x="252" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="217" y="326" width="106" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_key_di" bpmnElement="Checkout_key" isMarkerVisible="true">
+        <dc:Bounds x="685" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="657" y="227" width="107" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_old_di" bpmnElement="Checkout_old">
+        <dc:Bounds x="628" y="461" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_bad_di" bpmnElement="Checkout_bad">
+        <dc:Bounds x="408" y="681" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_badEnd_di" bpmnElement="Checkout_badEnd">
+        <dc:Bounds x="252" y="702" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="229" y="746" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_data_di" bpmnElement="Checkout_data" isMarkerVisible="true">
+        <dc:Bounds x="1165" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1136" y="227" width="109" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_reject_di" bpmnElement="Checkout_reject">
+        <dc:Bounds x="1108" y="491" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_rejectEnd_di" bpmnElement="Checkout_rejectEnd">
+        <dc:Bounds x="1392" y="512" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1362" y="556" width="96" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_changed_di" bpmnElement="Checkout_changed" isMarkerVisible="true">
+        <dc:Bounds x="1385" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1362" y="227" width="97" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_choose_di" bpmnElement="Checkout_choose">
+        <dc:Bounds x="1548" y="261" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_store_di" bpmnElement="Checkout_store" isMarkerVisible="true">
+        <dc:Bounds x="1825" y="275" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1811" y="227" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_noStore_di" bpmnElement="Checkout_noStore">
+        <dc:Bounds x="1768" y="711" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_noStoreEnd_di" bpmnElement="Checkout_noStoreEnd">
+        <dc:Bounds x="1612" y="732" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1566" y="776" width="128" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_save_di" bpmnElement="Checkout_save">
+        <dc:Bounds x="1768" y="911" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_contact_di" bpmnElement="Checkout_contact">
+        <dc:Bounds x="1548" y="911" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_reserve_di" bpmnElement="Checkout_reserve">
+        <dc:Bounds x="1328" y="911" width="164" height="78" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_contactReview_di" bpmnElement="Checkout_contactReview">
+        <dc:Bounds x="1768" y="1131" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_contactEnd_di" bpmnElement="Checkout_contactEnd">
+        <dc:Bounds x="2052" y="1152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2024" y="1196" width="92" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_comp_di" bpmnElement="Checkout_comp">
+        <dc:Bounds x="1328" y="1131" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_compEnd_di" bpmnElement="Checkout_compEnd">
+        <dc:Bounds x="1612" y="1292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1579" y="1336" width="103" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_incident_di" bpmnElement="Checkout_incident">
+        <dc:Bounds x="1058" y="1131" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_incidentEnd_di" bpmnElement="Checkout_incidentEnd">
+        <dc:Bounds x="902" y="1152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="850" y="1196" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_checks_di" bpmnElement="Checkout_checks">
+        <dc:Bounds x="900" y="261" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_oldEnd_di" bpmnElement="Checkout_oldEnd">
+        <dc:Bounds x="862" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="833" y="526" width="94" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_unavail_di" bpmnElement="Checkout_unavail">
+        <dc:Bounds x="900" y="661" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_unavailEnd_di" bpmnElement="Checkout_unavailEnd">
+        <dc:Bounds x="1142" y="682" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1099" y="726" width="123" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_validate_di" bpmnElement="Checkout_validate">
+        <dc:Bounds x="368" y="261" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_ready_di" bpmnElement="Checkout_ready">
+        <dc:Bounds x="1058" y="872" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_quote_di" bpmnElement="Checkout_quote">
+        <dc:Bounds x="1478" y="491" width="164" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_quoteEnd_di" bpmnElement="Checkout_quoteEnd">
+        <dc:Bounds x="1702" y="512" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1655" y="556" width="130" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_ok_di" bpmnElement="Checkout_ok">
+        <dc:Bounds x="942" y="893" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="905" y="937" width="111" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_failContact_di" bpmnElement="Checkout_failContact">
+        <dc:Bounds x="1613" y="972" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1550" y="1011" width="66" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_failRead_di" bpmnElement="Checkout_failRead">
+        <dc:Bounds x="965" y="322" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1005" y="367" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_reserveError_di" bpmnElement="Checkout_reserveError">
+        <dc:Bounds x="1443" y="972" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1429" y="1076" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Checkout_reminder_di" bpmnElement="Checkout_reminder">
+        <dc:Bounds x="1343" y="972" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1318" y="1016" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Checkout_Flow_1_di" bpmnElement="Checkout_Flow_1">
+        <di:waypoint x="288" y="300" />
+        <di:waypoint x="368" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_2_di" bpmnElement="Checkout_Flow_2">
+        <di:waypoint x="532" y="300" />
+        <di:waypoint x="685" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_3_di" bpmnElement="Checkout_Flow_3">
+        <di:waypoint x="710" y="325" />
+        <di:waypoint x="710" y="461" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="674" y="361" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_5_di" bpmnElement="Checkout_Flow_5">
+        <di:waypoint x="685" y="300" />
+        <di:waypoint x="580" y="300" />
+        <di:waypoint x="580" y="630" />
+        <di:waypoint x="490" y="630" />
+        <di:waypoint x="490" y="681" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="586" y="268" width="94" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_7_di" bpmnElement="Checkout_Flow_7">
+        <di:waypoint x="735" y="300" />
+        <di:waypoint x="900" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="795" y="268" width="34" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_4_di" bpmnElement="Checkout_Flow_4">
+        <di:waypoint x="792" y="500" />
+        <di:waypoint x="862" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_6_di" bpmnElement="Checkout_Flow_6">
+        <di:waypoint x="408" y="720" />
+        <di:waypoint x="288" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_14_di" bpmnElement="Checkout_Flow_14">
+        <di:waypoint x="1064" y="300" />
+        <di:waypoint x="1165" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_15_di" bpmnElement="Checkout_Flow_15">
+        <di:waypoint x="1190" y="325" />
+        <di:waypoint x="1190" y="491" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1181" y="376" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_17_di" bpmnElement="Checkout_Flow_17">
+        <di:waypoint x="1215" y="300" />
+        <di:waypoint x="1385" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1293" y="268" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_16_di" bpmnElement="Checkout_Flow_16">
+        <di:waypoint x="1272" y="530" />
+        <di:waypoint x="1392" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_18_di" bpmnElement="Checkout_Flow_18">
+        <di:waypoint x="1410" y="325" />
+        <di:waypoint x="1410" y="415" />
+        <di:waypoint x="1560" y="415" />
+        <di:waypoint x="1560" y="491" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1478" y="383" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_20_di" bpmnElement="Checkout_Flow_20">
+        <di:waypoint x="1435" y="300" />
+        <di:waypoint x="1548" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1482" y="268" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_19_di" bpmnElement="Checkout_Flow_19">
+        <di:waypoint x="1642" y="530" />
+        <di:waypoint x="1702" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_21_di" bpmnElement="Checkout_Flow_21">
+        <di:waypoint x="1712" y="300" />
+        <di:waypoint x="1825" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_22_di" bpmnElement="Checkout_Flow_22">
+        <di:waypoint x="1850" y="325" />
+        <di:waypoint x="1850" y="711" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1820" y="490" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_24_di" bpmnElement="Checkout_Flow_24">
+        <di:waypoint x="1875" y="300" />
+        <di:waypoint x="2010" y="300" />
+        <di:waypoint x="2010" y="950" />
+        <di:waypoint x="1932" y="950" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1983" y="573" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_23_di" bpmnElement="Checkout_Flow_23">
+        <di:waypoint x="1768" y="750" />
+        <di:waypoint x="1648" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_25_di" bpmnElement="Checkout_Flow_25">
+        <di:waypoint x="1768" y="950" />
+        <di:waypoint x="1712" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_26_di" bpmnElement="Checkout_Flow_26">
+        <di:waypoint x="1548" y="950" />
+        <di:waypoint x="1492" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_27_di" bpmnElement="Checkout_Flow_27">
+        <di:waypoint x="1328" y="950" />
+        <di:waypoint x="1275" y="950" />
+        <di:waypoint x="1275" y="911" />
+        <di:waypoint x="1222" y="911" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_28_di" bpmnElement="Checkout_Flow_28">
+        <di:waypoint x="1058" y="911" />
+        <di:waypoint x="978" y="911" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_29_di" bpmnElement="Checkout_Flow_29">
+        <di:waypoint x="982" y="356" />
+        <di:waypoint x="982" y="661" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_30_di" bpmnElement="Checkout_Flow_30">
+        <di:waypoint x="1064" y="700" />
+        <di:waypoint x="1142" y="700" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_31_di" bpmnElement="Checkout_Flow_31">
+        <di:waypoint x="1630" y="1006" />
+        <di:waypoint x="1630" y="1079.5" />
+        <di:waypoint x="1850" y="1079.5" />
+        <di:waypoint x="1850" y="1131" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_32_di" bpmnElement="Checkout_Flow_32">
+        <di:waypoint x="1932" y="1170" />
+        <di:waypoint x="2052" y="1170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_33_di" bpmnElement="Checkout_Flow_33">
+        <di:waypoint x="1460" y="1006" />
+        <di:waypoint x="1460" y="1069" />
+        <di:waypoint x="1410" y="1069" />
+        <di:waypoint x="1410" y="1131" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_34_di" bpmnElement="Checkout_Flow_34">
+        <di:waypoint x="1492" y="1170" />
+        <di:waypoint x="1570" y="1170" />
+        <di:waypoint x="1570" y="1310" />
+        <di:waypoint x="1612" y="1310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_35_di" bpmnElement="Checkout_Flow_35">
+        <di:waypoint x="1347" y="1000" />
+        <di:waypoint x="1300" y="1000" />
+        <di:waypoint x="1300" y="1100" />
+        <di:waypoint x="1140" y="1100" />
+        <di:waypoint x="1140" y="1131" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_Flow_36_di" bpmnElement="Checkout_Flow_36">
+        <di:waypoint x="1058" y="1170" />
+        <di:waypoint x="938" y="1170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Checkout_buyer_di" bpmnElement="Participant_Checkout_buyer" isHorizontal="true">
+        <dc:Bounds x="190" y="50" width="720" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Checkout_ms_di" bpmnElement="Participant_Checkout_ms" isHorizontal="true">
+        <dc:Bounds x="1060" y="50" width="1050" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Checkout_MessageFlow_37_di" bpmnElement="Checkout_MessageFlow_37">
+        <di:waypoint x="270" y="130" />
+        <di:waypoint x="270" y="282" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="292" y="220" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Checkout_MessageFlow_38_di" bpmnElement="Checkout_MessageFlow_38">
+        <di:waypoint x="982" y="261" />
+        <di:waypoint x="982" y="155" />
+        <di:waypoint x="1150" y="155" />
+        <di:waypoint x="1150" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1000" y="143" width="130" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
