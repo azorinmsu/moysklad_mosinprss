@@ -1,0 +1,85 @@
+{
+  "method": "official repository read; no real-account calls",
+  "files": [
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_counterparty.md",
+      "sha256": "aa378bfc752c52ab4edcd34349c89560f431067af788ba61d39045f0d7df0ed3",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/documents/_customerOrder.md",
+      "sha256": "990e50b153bd64ad0b423710f88fc435564878aa95485b792759415f0563c972",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/documents/_demand.md",
+      "sha256": "5aa6004968fc13788b58e948b0a96380f51590b7299864f846940eb05a01849d",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/_errors.md",
+      "sha256": "6fb4bb4f9d9881423006243f9cba4d75293b84619b82945fc69065cc03a843bc",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/_general.md",
+      "sha256": "5dc61a23b376b7b2ea46ece7ac6f33f56476d2c34fdf152d457cbeb8e0da0c16",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_images.md",
+      "sha256": "b46edafaa3df57e93315b30783141de2595c123068d23b9bcd8250a9a25b6583",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/documents/_payment_in.md",
+      "sha256": "2040d69f5661fe319c1651e5a7e453e4a5f89ee3ce98580794385510defc951a",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/documents/_payment_out.md",
+      "sha256": "7239d2d94bda3b99861cb4b43fd492119b0410774f2bfb36eb46bf5cc1eebb5a",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_product.md",
+      "sha256": "3730a5ac3be34592e1c95cb3d9d2283fb091d55f93f2d0474653404f8de726e1",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_productFolder.md",
+      "sha256": "5d52ecf28e9f3278e4c8e518e1df05ca9b99071d2c499b65e2d2b276cc408a30",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/reports/_report_stock.md",
+      "sha256": "da0fc332242adb8bae8deb4d4e3a9476533171f75a2ad3a73fb4176cc9ca0af2",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/documents/_sales_return.md",
+      "sha256": "655da2bf576f92c7d0166030436d54584b7f6def262518c4a2dc62a18e0190a0",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_variant.md",
+      "sha256": "5b48d28bdd12750d88ee6f3fe6121695d5c1cfb5741fd590277f97b36dca75ad",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_webhook.md",
+      "sha256": "bbda00c5ee9ed4ef4f6eb7aebbf7be5e64c45f2817cc5bc53d6299031ab19307",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/dictionaries/_webhookstock.md",
+      "sha256": "41064194f1761b379b566b1c72ee7f3e3978544dc26e6707155bcb0266f65018",
+      "read_date": "2026-12-07"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/moysklad/api-remap-1.2-doc/pre_release/md/_restrictions.md",
+      "sha256": "744832a4c75f1fd27ca25f9a73ab261372b79da559699a898fc22014bb75b403",
+      "read_date": "2026-12-07"
+    }
+  ]
+}

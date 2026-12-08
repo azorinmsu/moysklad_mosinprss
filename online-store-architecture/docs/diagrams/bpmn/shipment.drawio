@@ -1,0 +1,293 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="29.0.0" agent="Task9 BPMN 2.0">
+  <diagram id="shipment" name="BP-06. Комплектация и отгрузка">
+    <mxGraphModel dx="1280" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1280" pageHeight="1050" math="0" shadow="0" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="shipment_title" value="BP-06. Комплектация и отгрузка" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#172c42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_Pool_shop" value="Магазин · API, фоновые операции и сотрудники" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#405367;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="980" height="785" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_Pool_admin" value="Администратор" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="980" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_Pool_ms" value="МойСклад" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="180" width="140" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_start" value="Команда администратора" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=standard;symbol=message;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="110" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_rules" value="Проверить оплату и количества" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=businessRule;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="240" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_allowed" value="Исполнение разрешено?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="460" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_claim" value="Commit shipment_items и outbox" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="600" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_pick" value="Скомплектовать выбранное количество" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=user;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="780" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_template" value="Получить шаблон demand/new" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="780" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_create" value="Создать и проверить demand" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="600" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_confirmed" value="Записать CONFIRMED и количества" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="420" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_handover" value="Подтвердить передачу товара" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=user;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="240" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_save" value="Записать HANDED_OVER" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="60" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_all" value="Всё неотменённое передано?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="280" y="285" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_complete" value="Записать COMPLETED" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="420" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_partial" value="Сохранить частичное исполнение" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="240" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_ok" value="Исполнение сохранено" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="470" y="410" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_reject" value="Снять доказанно отвергнутое закрепление" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="780" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_bad" value="Отгрузка не создана" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="830" y="530" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_template_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="897" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_create_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="717" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_sla" value="Ожидание &gt;5 мин" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundNonint;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="608" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_sla_incident" value="Записать инцидент" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="60" y="640" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_sla_end" value="Инцидент учтён" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="shipment_Pool_shop">
+          <mxGeometry x="290" y="650" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_Flow_1" source="shipment_start" target="shipment_rules" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160.0" y="70.0" />
+              <mxPoint x="160.0" y="80.0" />
+              <mxPoint x="220.0" y="80.0" />
+              <mxPoint x="220.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_2" source="shipment_rules" target="shipment_allowed" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="75.0" />
+              <mxPoint x="400.0" y="70.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_3" source="shipment_allowed" target="shipment_claim" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="520.0" y="70.0" />
+              <mxPoint x="520.0" y="80.0" />
+              <mxPoint x="580.0" y="80.0" />
+              <mxPoint x="580.0" y="75.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_4" source="shipment_allowed" target="shipment_bad" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.3500000000000001" y="0">
+            <Array as="points">
+              <mxPoint x="590.0" y="70.0" />
+              <mxPoint x="590.0" y="150.0" />
+              <mxPoint x="770.0" y="150.0" />
+              <mxPoint x="770.0" y="550.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_5" source="shipment_claim" target="shipment_pick" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_6" source="shipment_pick" target="shipment_template" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_7" source="shipment_template" target="shipment_create" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_8" source="shipment_create" target="shipment_confirmed" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_9" source="shipment_confirmed" target="shipment_handover" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_10" source="shipment_handover" target="shipment_save" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="195.0" />
+              <mxPoint x="220.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_11" source="shipment_save" target="shipment_all" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="315.0" />
+              <mxPoint x="220.0" y="320.0" />
+              <mxPoint x="260.0" y="320.0" />
+              <mxPoint x="260.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_12" source="shipment_all" target="shipment_complete" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="340.0" y="310.0" />
+              <mxPoint x="340.0" y="320.0" />
+              <mxPoint x="400.0" y="320.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_13" source="shipment_all" target="shipment_partial" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.19512195121951215" y="0">
+            <Array as="points">
+              <mxPoint x="220.0" y="310.0" />
+              <mxPoint x="220.0" y="435.0" />
+            </Array>
+            <mxPoint x="-26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_14" source="shipment_complete" target="shipment_ok" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_15" source="shipment_partial" target="shipment_ok" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="435.0" />
+              <mxPoint x="400.0" y="430.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_16" source="shipment_reject" target="shipment_bad" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_17" source="shipment_template_error" target="shipment_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950.0" y="230.0" />
+              <mxPoint x="950.0" y="440.0" />
+              <mxPoint x="940.0" y="440.0" />
+              <mxPoint x="940.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_18" source="shipment_create_error" target="shipment_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="230.0" />
+              <mxPoint x="770.0" y="440.0" />
+              <mxPoint x="760.0" y="440.0" />
+              <mxPoint x="760.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_19" source="shipment_sla" target="shipment_sla_incident" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.0" y="230.0" />
+              <mxPoint x="590.0" y="250.0" />
+              <mxPoint x="230.0" y="250.0" />
+              <mxPoint x="230.0" y="680.0" />
+              <mxPoint x="220.0" y="680.0" />
+              <mxPoint x="220.0" y="675.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_Flow_20" source="shipment_sla_incident" target="shipment_sla_end" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="shipment_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="675.0" />
+              <mxPoint x="220.0" y="670.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_MessageFlow_1" source="shipment_Pool_admin" target="shipment_start" value="" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0.1326530612244898;exitY=1;entryX=0.5;entryY=0;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_MessageFlow_1_label" value="Позиции / количество" style="text;html=1;whiteSpace=wrap;align=center;fontSize=12;fontColor=#405367;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="95" y="143" width="145" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_MessageFlow_2" source="shipment_create" target="shipment_Pool_ms" value="POST / GET demand" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=102;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.08333333333333326" y="0">
+            <Array as="points">
+              <mxPoint x="800" y="355.0" />
+              <mxPoint x="800" y="310" />
+              <mxPoint x="1060" y="310" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_MessageFlow_3" source="shipment_Pool_ms" target="shipment_create" value="Проведённая отгрузка" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.8529411764705882;entryX=1;entryY=0.5;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=120;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <Array as="points">
+              <mxPoint x="1060" y="325.0" />
+              <mxPoint x="1060" y="300" />
+              <mxPoint x="800" y="300" />
+              <mxPoint x="800" y="355.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shipment_legend" value="BPMN 2.0 · сплошная стрелка — sequence flow внутри пула; пунктир — message flow между участниками.&#10;Толстая рамка и + — вызов подпроцесса; событие на границе — обработчик ошибки / таймера." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_note_bracket" value="" style="shape=mxgraph.flowchart.annotation_2;html=1;strokeColor=#8a96a5;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1035" width="22" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_note" value="Доступное количество исключает отменённое и закреплённое. Отгрузка только после денег и paymentin. Подтверждение demand не равно handover. Частичная отгрузка не закрывает оставшееся количество." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="72" y="1035" width="1125" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,6 +1,37 @@
 @startuml
-title TODO: conceptual
-' Требования к содержимому: docs/diagrams/er/README.md
-' В сдаче вместо этой заглушки должна быть диаграмма.
-' Готового решения в шаблоне нет намеренно.
+title Task9 — сокращённая концептуальная модель (RUB)
+hide methods
+hide stereotypes
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 40
+skinparam ranksep 45
+package "Витрина" {
+ entity "Пользователь и корзина" as User
+ entity "Товар или модификация" as Product
+ entity "Цена и наличие по складу" as Stock
+ entity "Заказ и снимки позиций" as Order
+ entity "Оплата и денежный возврат" as Payment
+ entity "Отгрузка и передача" as Shipment
+ entity "Возврат по отгрузке" as Return
+}
+package "Сохраняемый обмен" {
+ entity "Операция / повтор / outbox" as Operation
+ entity "Входящая пачка / inbox" as Inbox
+ entity "Контрольная точка" as Sync
+}
+entity "МойСклад и платёжная заглушка\n(внешние источники фактов)" as External
+User ||--o{ Order
+User }o--o{ Product : корзина
+Product ||--o{ Stock
+Order }o--o{ Product : снимки
+Order ||--o{ Payment
+Order ||--o{ Shipment
+Shipment ||--o{ Return
+Order ||--o{ Operation
+Operation ..> External : команды и сверка
+External ..> Inbox : сигналы
+Sync ..> Stock : обновление проекции
+Inbox ..> Operation : проверка факта
 @enduml

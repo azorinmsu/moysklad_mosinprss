@@ -1,0 +1,71 @@
+{
+  "review_date": "2026-12-07",
+  "mode": "design_estimate_not_benchmark",
+  "ordinary_request_weight": 4,
+  "local_http_requests_per_second": 100.0,
+  "ordinary_requests_per_minute_capacity": 180.0,
+  "costs_remap_requests": {
+    "quote": 11,
+    "create_order_new_buyer": 18,
+    "create_order_known_buyer": 16,
+    "payment_accounting": 3,
+    "shipment": 7,
+    "full_order_new_buyer": 39,
+    "full_order_known_buyer": 37,
+    "paid_cancellation_additional": 9,
+    "partial_return_additional": 11,
+    "unknown_operation_recovery_allowance": 5
+  },
+  "background_requests_per_minute": {
+    "catalog_increment": 1.0,
+    "stock_increment": 1.0,
+    "reference_refresh": 0.6,
+    "changed_documents": 25,
+    "known_document_checks": 4,
+    "images": 10,
+    "full_refresh_amortized": 0.08478260869565217,
+    "retry_reserve": 15
+  },
+  "peak_requests_per_minute_by_flow": {
+    "orders": 78,
+    "abandoned_quotes": 22,
+    "paid_cancellations": 1.8,
+    "returns": 1.1,
+    "catalog_increment": 1.0,
+    "stock_increment": 1.0,
+    "reference_refresh": 0.6,
+    "changed_documents": 25,
+    "known_document_checks": 4,
+    "images": 10,
+    "full_refresh_amortized": 0.08478260869565217,
+    "retry_reserve": 15
+  },
+  "peak_requests_per_minute": 159.58478260869566,
+  "peak_units_per_minute": 638.3391304347826,
+  "peak_utilization_percent": 88.65821256038647,
+  "peak_spare_requests_per_minute": 20.41521739130434,
+  "average_requests_per_minute_with_background_and_retry_reserve": 85.76117149758454,
+  "full_refresh_requests_excluding_images": 117,
+  "recovery": [
+    {
+      "outage_minutes": 15,
+      "assumed_pending_operations": 11,
+      "requests_including_full_refresh": 172,
+      "service_minutes_at_recovery_quota": 2.15,
+      "service_minutes_if_peak_continues": 8.42508785006922,
+      "first_pass_minutes_operations_and_stock": 0.1875
+    },
+    {
+      "outage_minutes": 120,
+      "assumed_pending_operations": 84,
+      "requests_including_full_refresh": 537,
+      "service_minutes_at_recovery_quota": 6.7125,
+      "service_minutes_if_peak_continues": 26.303907997018435,
+      "first_pass_minutes_operations_and_stock": 1.1
+    }
+  ],
+  "cold_images_remap_requests": 200000,
+  "cold_images_service_hours_at_one_remap_request_per_second": 55.55555555555556,
+  "stock_max_pairs_per_type": 500000,
+  "stock_worst_case_uncompressed_mb_at_100_bytes_per_pair": 200.0
+}

@@ -1,9 +1,10 @@
 # ADR-004. Источники истины и разделение фактов
 
-- Статус: proposed
+- Статус: accepted
 - Дата: 2026-11-30
-- Связанные требования: *coming soon*
-- Связанные документы: -
+- Принято и уточнено: 2026-12-04
+- Связанные требования: [FR-ORDER-001](../requirements/functional-requirements.md#fr-order-001-оформление-заказа), [FR-ORDER-002](../requirements/functional-requirements.md#fr-order-002-подтверждение-новой-цены), [FR-PAYMENT-003](../requirements/functional-requirements.md#fr-payment-003-учёт-оплаты), [FR-ADMIN-002](../requirements/functional-requirements.md#fr-admin-002-ручные-изменения-в-учёте), [NFR-CONS-002](../requirements/non-functional-requirements.md#nfr-cons-002--учёт-денежных-результатов), [NFR-MAINT-001](../requirements/non-functional-requirements.md#nfr-maint-001--изоляция-интеграции)
+- Связанные документы: [процессы](../business/business-processes.md), [владение](../architecture/data-ownership.md), [приёмка](../requirements/acceptance-criteria.md), [ADR-001](ADR-001-architecture-style.md).
 
 ## Контекст
 
@@ -57,3 +58,12 @@
 ## Риски
 
 Ручная правка может произойти между чтением и записью магазина. Сверка и аудит обнаруживают расхождение; дальнейшие действия блокируются до разрешения. Неопределённый платёж уточняется по исходной идентичности, а не заменяется новым списанием.
+
+## История
+
+- 2026-11-30: первоначальный проект решения.
+- 2026-12-04: решение принято, добавлены связи с требованиями и согласование с комплектом ADR. Исходные варианты и ограничения сохранены.
+
+## Уточнение физической модели — 07.12.2026
+
+После согласованного сокращения ERD до 18 таблиц логические механизмы сохраняются. Outbox/операция/ключ команды материализованы в integration_operations, inbox — webhook_messages с результатами отдельных событий, gate — stock.gate_operation_id. Резерв — поля orders/order_items, mapping документов — явные moysklad_*_id и результат операции. Отмены и инциденты — сохраняемые команды и order_history. Внутренние деньги — рубли numeric/BigDecimal; преобразование копеек остаётся только в адаптере Remap. Конкретные ограничения и SQL находятся в docs/database/data-model.md и create-schema.sql. Это уточнение представления прежнего решения, не новая гарантия внешней атомарности.

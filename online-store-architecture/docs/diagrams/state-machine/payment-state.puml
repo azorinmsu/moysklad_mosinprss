@@ -1,0 +1,52 @@
+@startuml
+title Task9 — Денежное состояние заказа
+hide empty description
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam dpi 150
+skinparam state {
+  BackgroundColor #F3F7FC
+  BorderColor #496585
+  FontColor #182D44
+}
+skinparam ArrowColor #53677B
+top to bottom direction
+
+state "Не оплачен\nUNPAID" as UNPAID
+state "Оплата выполняется\nPAYMENT_PENDING" as PAYMENT_PENDING
+state "Результат оплаты уточняется\nPAYMENT_UNKNOWN" as PAYMENT_UNKNOWN
+state "Оплата подтверждена\nPAID" as PAID
+state "Возврат денег выполняется\nREFUND_PENDING" as REFUND_PENDING
+state "Результат возврата\nуточняется\nREFUND_UNKNOWN" as REFUND_UNKNOWN
+state "Деньги возвращены частично\nPARTIALLY_REFUNDED" as PARTIALLY_REFUNDED
+state "Деньги возвращены полностью\nREFUNDED" as REFUNDED
+
+[*] --> UNPAID
+UNPAID --> PAYMENT_PENDING : P01 · Начать оплату
+PAYMENT_PENDING --> PAYMENT_UNKNOWN : P02 · Таймаут / перезапуск
+PAYMENT_PENDING --> UNPAID : P03 · Подтверждённый отказ
+PAYMENT_UNKNOWN --> UNPAID : P04 · Отказ выяснен
+PAYMENT_PENDING --> PAID : P05 · Деньги списаны
+PAYMENT_UNKNOWN --> PAID : P06 · Успех выяснен
+PAID --> REFUND_PENDING : P07 · Принято обязательство возврата
+PARTIALLY_REFUNDED --> REFUND_PENDING : P08 · Следующий возврат
+REFUND_PENDING --> REFUND_UNKNOWN : P09 · Таймаут возврата
+REFUND_UNKNOWN --> REFUND_PENDING : P10 · Доказано отсутствие эффекта
+REFUND_PENDING --> REFUND_PENDING : P11 · Возврат отклонён, долг\nостаётся
+REFUND_PENDING --> PARTIALLY_REFUNDED : P12 · Частичный возврат подтверждён
+REFUND_UNKNOWN --> PARTIALLY_REFUNDED : P13 · Частичный успех выяснен
+REFUND_PENDING --> REFUNDED : P14 · Вся сумма возвращена
+REFUND_UNKNOWN --> REFUNDED : P15 · Полный успех выяснен
+REFUNDED --> [*]
+
+legend bottom
+Это агрегат денег, не статус paymentin/paymentout.
+Состояние каждой попытки — integration_operations.state.
+PAID не разрешает отгрузку, пока paymentin не подтверждён.
+При нескольких refund агрегат остаётся PENDING/UNKNOWN, пока есть активные.
+endlegend
+@enduml

@@ -1,0 +1,215 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Architecture documentation" version="31.7.0" compressed="false">
+  <diagram id="component" name="component">
+    <mxGraphModel dx="2000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="C4 · Component · Backend" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=25;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="35" y="18" width="1930" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Компоненты одного контейнера. Вызовы Java — внутри процесса. Порт отделяет домен от JSON Remap." style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=16;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="66" width="1930" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="backend_boundary" value="" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=2;fillColor=none;strokeColor=#6D7C86;strokeWidth=1.5;dashed=1;dashPattern=7 5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="1400" height="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="backend_boundary_title" value="Backend [Container: Java / Spring Boot]&lt;br/&gt;Обработка заказов и обмен с внешними системами" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=18;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="310" width="730" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="&lt;b&gt;Frontend&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Container: JavaScript / HTML / CSS]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Витрина и кабинеты" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#14658C;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="135" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;API и доступ&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring MVC / Security]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Команды, сессии, права и принадлежность" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="440" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="hook" value="&lt;b&gt;Приём вебхуков&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring MVC]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Проверка сигнала; долговечная запись inbox" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="440" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="catalog" value="&lt;b&gt;Каталог и остатки&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring Service]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Локальная проекция товаров, цен и наличия" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="110" y="760" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="orders" value="&lt;b&gt;Заказы и исполнение&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring Service]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Правила заказа и процесс исполнения" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="760" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="pay" value="&lt;b&gt;Оплата&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring Service]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Платежи, возвраты и денежные обязательства" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="760" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cart" value="&lt;b&gt;Корзина&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring Service]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Позиции и версия корзины" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="110" y="1110" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="jobs" value="&lt;b&gt;Фоновый обмен&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring Scheduler / Service]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Outbox, inbox, сверки и восстановление" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1110" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="port" value="&lt;b&gt;MoySkladPort&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Interface: Java]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Контракт операций в терминах магазина" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#FFFFFF;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1110" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="adapter" value="&lt;b&gt;Адаптер Remap&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Component: Spring HTTP client]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Реализация порта: JSON, лимиты и ошибки API" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#D8EFF9;strokeColor=#14658C;fontColor=#17364A;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1430" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Данные модулей, outbox / inbox, gates и аудит" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;shape=cylinder3;size=16;boundedLbl=1;fillColor=#14658C;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1760" width="300" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" value="&lt;b&gt;Платёжная заглушка&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Software System]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Деньги и результаты возвратов" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#686575;strokeColor=#686575;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="760" width="310" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="ms" value="&lt;b&gt;МойСклад&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Software System]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Документы и остатки; в mock — remap-stub" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#686575;strokeColor=#686575;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="1430" width="310" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cp0" value="Команды и данные&lt;br/&gt;[HTTPS / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="frontend" target="api">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="265" as="sourcePoint" />
+            <mxPoint x="700" y="440" as="targetPoint" />
+            <mxPoint x="105.0" y="2.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp2" value="Читает каталог&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.32142857142857145;exitPerimeter=0;entryX=1.0;entryY=0.32142857142857145;entryPerimeter=0;" edge="1" parent="1" source="api" target="catalog">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="485" as="sourcePoint" />
+            <mxPoint x="410" y="805" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="470" y="485" />
+              <mxPoint x="470" y="805" />
+            </Array>
+            <mxPoint x="5.0" y="5.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp3" value="Меняет корзину&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.7142857142857143;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="api" target="cart">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="540" as="sourcePoint" />
+            <mxPoint x="110" y="1180" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="65" y="540" />
+              <mxPoint x="65" y="1180" />
+            </Array>
+            <mxPoint x="135.0" y="370.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp4" value="Команды заказа&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="api" target="orders">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="580" as="sourcePoint" />
+            <mxPoint x="700" y="760" as="targetPoint" />
+            <mxPoint x="90.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp5" value="Проверяет версию&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.7142857142857143;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="orders" target="cart">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="860" as="sourcePoint" />
+            <mxPoint x="410" y="1180" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="455" y="860" />
+              <mxPoint x="455" y="1180" />
+            </Array>
+            <mxPoint x="-5.0" y="25.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp6" value="Позиции&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.39285714285714285;exitPerimeter=0;entryX=1.0;entryY=0.39285714285714285;entryPerimeter=0;" edge="1" parent="1" source="orders" target="catalog">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="815" as="sourcePoint" />
+            <mxPoint x="410" y="815" as="targetPoint" />
+            <mxPoint x="0.0" y="-40.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp7" value="Оплата&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.39285714285714285;exitPerimeter=0;entryX=0.0;entryY=0.39285714285714285;entryPerimeter=0;" edge="1" parent="1" source="orders" target="pay">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="815" as="sourcePoint" />
+            <mxPoint x="1010" y="815" as="targetPoint" />
+            <mxPoint x="0.0" y="-40.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp8" value="Внешние факты&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.7857142857142857;exitPerimeter=0;entryX=0.0;entryY=0.25;entryPerimeter=0;" edge="1" parent="1" source="orders" target="port">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="870" as="sourcePoint" />
+            <mxPoint x="1010" y="1145" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="930" y="870" />
+              <mxPoint x="930" y="1145" />
+            </Array>
+            <mxPoint x="0.0" y="-17.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp9" value="Продолжает процесс&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;" edge="1" parent="1" source="jobs" target="orders">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="1110" as="sourcePoint" />
+            <mxPoint x="700" y="900" as="targetPoint" />
+            <mxPoint x="10.0" y="5.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp10" value="Задания&lt;br/&gt;[Java]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.6428571428571429;exitPerimeter=0;entryX=0.0;entryY=0.6428571428571429;entryPerimeter=0;" edge="1" parent="1" source="jobs" target="port">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="1200" as="sourcePoint" />
+            <mxPoint x="1010" y="1200" as="targetPoint" />
+            <mxPoint x="0.0" y="30.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp11" value="Реализует интерфейс" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=0;dashed=1;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;" edge="1" parent="1" source="adapter" target="port">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="1430" as="sourcePoint" />
+            <mxPoint x="1160" y="1250" as="targetPoint" />
+            <mxPoint x="0.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp12" value="Документы&lt;br/&gt;[HTTP(S) / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.4666666666666667;entryPerimeter=0;" edge="1" parent="1" source="adapter" target="ms">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="1500" as="sourcePoint" />
+            <mxPoint x="1640" y="1500" as="targetPoint" />
+            <mxPoint x="70.0" y="-50.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp13" value="Платёж / возврат / статус&lt;br/&gt;[HTTP / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="pay" target="payment">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="830" as="sourcePoint" />
+            <mxPoint x="1640" y="830" as="targetPoint" />
+            <mxPoint x="30.0" y="-110.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp14" value="Сохраняет inbox&lt;br/&gt;[SQL / JDBC]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.7142857142857143;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="hook" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="540" as="sourcePoint" />
+            <mxPoint x="850" y="1840" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1385" y="540" />
+              <mxPoint x="1385" y="1840" />
+            </Array>
+            <mxPoint x="-255.0" y="410.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp15" value="Задания и результат&lt;br/&gt;[SQL / JDBC]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="jobs" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="1250" as="sourcePoint" />
+            <mxPoint x="700" y="1760" as="targetPoint" />
+            <mxPoint x="120.0" y="210.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp16" value="Заказ + outbox: одна TX&lt;br/&gt;[SQL / JDBC]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.8928571428571429;exitPerimeter=0;entryX=0.0;entryY=0.25;entryPerimeter=0;" edge="1" parent="1" source="orders" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="885" as="sourcePoint" />
+            <mxPoint x="550" y="1800" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="515" y="885" />
+              <mxPoint x="515" y="1800" />
+            </Array>
+            <mxPoint x="-135.0" y="267.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cp17" value="Уведомления изменений&lt;br/&gt;[HTTP(S) / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.26666666666666666;exitPerimeter=0;entryX=1.0;entryY=0.42857142857142855;entryPerimeter=0;" edge="1" parent="1" source="ms" target="hook">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1950" y="1470" as="sourcePoint" />
+            <mxPoint x="1310" y="500" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1980" y="1470" />
+              <mxPoint x="1980" y="500" />
+            </Array>
+            <mxPoint x="-350.0" y="-205.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tx_note" value="Короткие локальные транзакции.&lt;br/&gt;Исходящий HTTP — вне транзакции БД.&lt;br/&gt;Каталог не вызывает Remap на просмотр.&lt;br/&gt;Доступ к БД каталога / корзины / сессий&lt;br/&gt;здесь опущен для читаемости." style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=16;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="1350" width="335" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Легенда: голубой — Component; синий — Container; серый — Software System; белый — интерфейс.&lt;br/&gt;Пунктирная рамка — раскрываемый контейнер. Полая пунктирная стрелка — реализация интерфейса.&lt;br/&gt;Фоновый обмен и API входят в один Backend; broker / API Gateway здесь не добавлены." style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=16;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="1970" width="1920" height="95" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

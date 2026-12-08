@@ -1,0 +1,48 @@
+@startuml
+title Task9 — Одна отгрузка и передача товара
+hide empty description
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam dpi 150
+skinparam state {
+  BackgroundColor #F3F7FC
+  BorderColor #496585
+  FontColor #182D44
+}
+skinparam ArrowColor #53677B
+top to bottom direction
+
+state "Количество закреплено\nPREPARING" as PREPARING
+state "Документ отправлен\nPENDING_CONFIRMATION" as PENDING_CONFIRMATION
+state "Исход создания неизвестен\nUNKNOWN" as UNKNOWN
+state "Проведённый demand\nподтверждён\nCONFIRMED" as CONFIRMED
+state "Товар передан\nHANDED_OVER" as HANDED_OVER
+state "Отгрузка не состоялась\nREJECTED" as REJECTED
+state "Конфликт отгрузки\nNEEDS_REVIEW" as NEEDS_REVIEW
+
+[*] --> PREPARING
+PREPARING --> PENDING_CONFIRMATION : S01 · Отправить отгрузку
+PREPARING --> REJECTED : S02 · Отмена выиграла до отправки
+PENDING_CONFIRMATION --> UNKNOWN : S03 · Таймаут / перезапуск
+PENDING_CONFIRMATION --> CONFIRMED : S04 · Документ проверен
+UNKNOWN --> CONFIRMED : S05 · Найден исходный demand
+UNKNOWN --> PENDING_CONFIRMATION : S06 · Безопасный повтор
+PENDING_CONFIRMATION --> REJECTED : S07 · Отказ без эффекта
+CONFIRMED --> HANDED_OVER : S08 · Подтвердить передачу
+CONFIRMED --> NEEDS_REVIEW : S09 · Документ изменён извне
+UNKNOWN --> NEEDS_REVIEW : S10 · Несовпадение / неоднозначность
+NEEDS_REVIEW --> CONFIRMED : S11 · Соответствие подтверждено
+NEEDS_REVIEW --> REJECTED : S12 · Доказано отсутствие отгрузки
+HANDED_OVER --> [*]
+REJECTED --> [*]
+
+legend bottom
+Один заказ допускает несколько shipments с одного склада.
+CONFIRMED — учётный факт; HANDED_OVER — отдельный факт передачи.
+Правка после передачи создаёт инцидент, но не стирает handed_over_at.
+endlegend
+@enduml

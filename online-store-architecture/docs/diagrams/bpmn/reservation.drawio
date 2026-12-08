@@ -1,0 +1,292 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="29.0.0" agent="Task9 BPMN 2.0">
+  <diagram id="reservation" name="BP-05. Резервирование">
+    <mxGraphModel dx="1280" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1280" pageHeight="1050" math="0" shadow="0" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="reservation_title" value="BP-05. Резервирование" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#172c42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_Pool_shop" value="Магазин · API, фоновые операции и сотрудники" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#405367;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="980" height="785" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_Pool_ms" value="МойСклад" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="180" width="140" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_start" value="Принятый заказ" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=standard;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="110" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_locks" value="Lock заказа и stock; gate" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="240" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_check" value="Повторно проверить условия" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="420" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_same" value="Условия совпадают со снимком?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="640" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_intent" value="Сохранить syncId и frozen body" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="780" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_create" value="Создать customerorder с reserve" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="780" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_read" value="Проверить документ и остаток" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="600" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_valid" value="Резерв подтверждён?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="460" y="165" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_active" value="Записать ACTIVE; deadline 15 мин" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="240" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_ok" value="Резерв подтверждён" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="110" y="290" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_reconcile" value="Сохранить конфликт и gate" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="420" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_admin" value="Разрешить конфликт" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=user;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="600" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_release" value="Освободить доказанно неиспользованный gate" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="420" y="520" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_reject" value="Резерв не принят" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="290" y="530" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_check_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="537" y="92" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_create_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="897" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_read_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="717" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_sla" value="Ожидание &gt;5 мин" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundNonint;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="788" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_sla_incident" value="Записать инцидент" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="60" y="640" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_sla_end" value="Инцидент учтён" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="reservation_Pool_shop">
+          <mxGeometry x="290" y="650" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_Flow_1" source="reservation_start" target="reservation_locks" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160.0" y="70.0" />
+              <mxPoint x="160.0" y="80.0" />
+              <mxPoint x="220.0" y="80.0" />
+              <mxPoint x="220.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_2" source="reservation_locks" target="reservation_check" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_3" source="reservation_check" target="reservation_same" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="75.0" />
+              <mxPoint x="580.0" y="70.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_4" source="reservation_same" target="reservation_intent" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="700.0" y="70.0" />
+              <mxPoint x="700.0" y="80.0" />
+              <mxPoint x="760.0" y="80.0" />
+              <mxPoint x="760.0" y="75.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_5" source="reservation_same" target="reservation_release" value="Цена / склад изменились" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=138;whiteSpace=wrap;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.1504424778761062" y="0">
+            <Array as="points">
+              <mxPoint x="590.0" y="70.0" />
+              <mxPoint x="590.0" y="450.0" />
+              <mxPoint x="580.0" y="450.0" />
+              <mxPoint x="580.0" y="555.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_6" source="reservation_intent" target="reservation_create" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_7" source="reservation_create" target="reservation_read" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_8" source="reservation_read" target="reservation_valid" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="195.0" />
+              <mxPoint x="580.0" y="190.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_9" source="reservation_valid" target="reservation_active" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.19512195121951215" y="0">
+            <Array as="points">
+              <mxPoint x="400.0" y="190.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+            <mxPoint x="-26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_10" source="reservation_active" target="reservation_ok" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="315.0" />
+              <mxPoint x="220.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_11" source="reservation_valid" target="reservation_reconcile" value="Конфликт" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=48;whiteSpace=wrap;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.04477611940298498" y="0">
+            <Array as="points">
+              <mxPoint x="410.0" y="190.0" />
+              <mxPoint x="410.0" y="440.0" />
+              <mxPoint x="400.0" y="440.0" />
+              <mxPoint x="400.0" y="435.0" />
+            </Array>
+            <mxPoint x="32.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_12" source="reservation_reconcile" target="reservation_admin" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_13" source="reservation_admin" target="reservation_read" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_14" source="reservation_release" target="reservation_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="555.0" />
+              <mxPoint x="400.0" y="550.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_15" source="reservation_check_error" target="reservation_release" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.0" y="110.0" />
+              <mxPoint x="590.0" y="560.0" />
+              <mxPoint x="580.0" y="560.0" />
+              <mxPoint x="580.0" y="555.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_16" source="reservation_create_error" target="reservation_release" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950.0" y="230.0" />
+              <mxPoint x="950.0" y="560.0" />
+              <mxPoint x="580.0" y="560.0" />
+              <mxPoint x="580.0" y="555.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_17" source="reservation_read_error" target="reservation_reconcile" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="230.0" />
+              <mxPoint x="770.0" y="150.0" />
+              <mxPoint x="590.0" y="150.0" />
+              <mxPoint x="590.0" y="160.0" />
+              <mxPoint x="580.0" y="160.0" />
+              <mxPoint x="580.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_18" source="reservation_sla" target="reservation_sla_incident" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="230.0" />
+              <mxPoint x="770.0" y="140.0" />
+              <mxPoint x="590.0" y="140.0" />
+              <mxPoint x="590.0" y="160.0" />
+              <mxPoint x="570.0" y="160.0" />
+              <mxPoint x="570.0" y="640.0" />
+              <mxPoint x="220.0" y="640.0" />
+              <mxPoint x="220.0" y="675.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_Flow_19" source="reservation_sla_incident" target="reservation_sla_end" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="reservation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="675.0" />
+              <mxPoint x="220.0" y="680.0" />
+              <mxPoint x="280.0" y="680.0" />
+              <mxPoint x="280.0" y="670.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_MessageFlow_1" source="reservation_create" target="reservation_Pool_ms" value="POST customerorder" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=108;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.1875" y="0">
+            <Array as="points">
+              <mxPoint x="980" y="355.0" />
+              <mxPoint x="980" y="320" />
+              <mxPoint x="1060" y="320" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_MessageFlow_2" source="reservation_read" target="reservation_Pool_ms" value="GET документа / stock" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=126;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.08333333333333326" y="0">
+            <Array as="points">
+              <mxPoint x="800" y="355.0" />
+              <mxPoint x="800" y="310" />
+              <mxPoint x="1060" y="310" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_MessageFlow_3" source="reservation_Pool_ms" target="reservation_read" value="Проверенный резерв" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.8529411764705882;entryX=1;entryY=0.5;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=108;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0" y="0">
+            <Array as="points">
+              <mxPoint x="1060" y="325.0" />
+              <mxPoint x="1060" y="300" />
+              <mxPoint x="800" y="300" />
+              <mxPoint x="800" y="355.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reservation_legend" value="BPMN 2.0 · сплошная стрелка — sequence flow внутри пула; пунктир — message flow между участниками.&#10;Толстая рамка и + — вызов подпроцесса; событие на границе — обработчик ошибки / таймера." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_note_bracket" value="" style="shape=mxgraph.flowchart.annotation_2;html=1;strokeColor=#8a96a5;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1035" width="22" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="reservation_note" value="Один склад на заказ; lock → durable gate → commit → HTTP. Lease не снимает gate. Доказанный отказ без эффекта допускает освобождение; UNKNOWN остаётся в SP-01. Срок оплаты хранится для BP-07." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="72" y="1035" width="1125" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

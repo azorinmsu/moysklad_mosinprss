@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Architecture documentation" version="31.7.0" compressed="false">
+  <diagram id="system-context" name="system-context">
+    <mxGraphModel dx="1220" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="C4 · System Context · Интернет-магазин" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=25;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="35" y="18" width="1150" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Граница системы и её участники. Учётные факты — МойСклад; деньги — платёжный контур." style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=16;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="66" width="1150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="buyer" value="&lt;b&gt;Покупатель&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Person]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Выбирает товар, оформляет и оплачивает заказ" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#083E60;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="140" width="280" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="&lt;b&gt;Администратор магазина&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Person]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Управляет исполнением, отменой и возвратом" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#083E60;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="465" y="140" width="280" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="staff" value="&lt;b&gt;Сотрудник МойСклад&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Person]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Меняет документы вне магазина" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#083E60;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="875" y="140" width="280" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="shop" value="&lt;b&gt;Интернет-магазин&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Software System]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Витрина, покупки и координация исполнения" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#14658C;strokeColor=#14658C;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="265" y="440" width="425" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" value="&lt;b&gt;Платёжная заглушка&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Software System]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Подтверждает платежи и денежные возвраты" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#686575;strokeColor=#686575;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="55" y="820" width="355" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="ms" value="&lt;b&gt;МойСклад&lt;/b&gt;&lt;br/&gt;&lt;span style=&quot;font-size:15px&quot;&gt;[Software System]&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;Справочники, документы и остатки; в mock заменён remap-stub" style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;rounded=1;arcSize=7;fillColor=#686575;strokeColor=#686575;fontColor=#FFFFFF;fontSize=18;spacing=11;align=center;verticalAlign=middle;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="800" y="820" width="355" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="cx1" value="Выбирает и покупает&lt;br/&gt;[HTTPS]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.21176470588235294;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="buyer" target="shop">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="195" y="285" as="sourcePoint" />
+            <mxPoint x="355" y="440" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="195" y="355" />
+              <mxPoint x="355" y="355" />
+            </Array>
+            <mxPoint x="-47.5" y="-5.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cx2" value="Ведёт заказы&lt;br/&gt;[HTTPS]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.8;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="admin" target="shop">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="605" y="285" as="sourcePoint" />
+            <mxPoint x="605" y="440" as="targetPoint" />
+            <mxPoint x="60.0" y="-7.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cx3" value="Изменяет учётные данные&lt;br/&gt;[интерфейс МойСклад]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.6056338028169014;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="staff" target="ms">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1015" y="285" as="sourcePoint" />
+            <mxPoint x="1015" y="820" as="targetPoint" />
+            <mxPoint x="20.0" y="-12.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cx4" value="Платёж, возврат, проверка результата&lt;br/&gt;[HTTP / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.18823529411764706;exitY=1.0;exitPerimeter=0;entryX=0.49295774647887325;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="shop" target="payment">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="605" as="sourcePoint" />
+            <mxPoint x="230" y="820" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="345" y="710" />
+              <mxPoint x="230" y="710" />
+            </Array>
+            <mxPoint x="-5.0" y="-5.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cx5" value="Читает данные; создаёт&lt;br/&gt;и изменяет документы [HTTPS / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=1.0;exitY=0.36363636363636365;exitPerimeter=0;entryX=0.0;entryY=0.3548387096774194;entryPerimeter=0;" edge="1" parent="1" source="shop" target="ms">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="500" as="sourcePoint" />
+            <mxPoint x="800" y="875" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="750" y="500" />
+              <mxPoint x="750" y="875" />
+            </Array>
+            <mxPoint x="-60.0" y="7.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cx6" value="Сигнализирует об изменениях&lt;br/&gt;[вебхуки, HTTPS / JSON]" style="html=1;whiteSpace=nowrap;fontFamily=DejaVu Sans;fontSize=16;fontColor=#4C6271;strokeColor=#4C6271;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;rounded=0;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=8;exitX=0.0;exitY=0.7419354838709677;exitPerimeter=0;entryX=1.0;entryY=0.7878787878787878;entryPerimeter=0;" edge="1" parent="1" source="ms" target="shop">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="935" as="sourcePoint" />
+            <mxPoint x="690" y="570" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="715" y="935" />
+              <mxPoint x="715" y="570" />
+            </Array>
+            <mxPoint x="-50.0" y="7.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" value="Легенда: Person — человек; Software System — система. Синий — проектируемая система; серый — внешний контур.&lt;br/&gt;remap-stub — предоставленная заменяемая реализация внешнего API, а не второй владелец учёта." style="html=1;whiteSpace=wrap;fontFamily=DejaVu Sans;text;fillColor=none;strokeColor=none;fontSize=15;fontColor=#17364A;align=left;verticalAlign=middle;spacing=4;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="1030" width="1150" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

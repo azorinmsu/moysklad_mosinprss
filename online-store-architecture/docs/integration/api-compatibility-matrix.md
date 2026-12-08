@@ -35,3 +35,17 @@
 Управляющие пути `/api/stub/**` в таблицу не входят.
 
 В ассортименте нет `service`, `bundle`, `consignment`. Розничные `retaildemand` и `retailshift` не реализованы.
+
+## Уточнения для интеграции — 07.12.2026
+
+Дополнительно сверены официальный текст и существующий [RemapEngine.java](../../../remap-stub/src/main/java/ru/moysklad/remapstub/RemapEngine.java). Заглушка не изменялась.
+
+| Вызов / свойство | Real | Предоставленный mock | Последствие |
+|---|---|---|---|
+| GET коллекции `images.meta.href`, например `/entity/product/{id}/images` | Документированный список изображений | Отдельный ресурс не реализован; доступна inline images и download fixture | Рабочий контракт чтения коллекции включён в allowlist real; проверка этой ветки требует contract fixture/real, не считается пройденной на stub |
+| Расширенный `bystore` | Ассортиментная строка содержит несколько stockByStore | Строка на пару, внутри один stockByStore | Для 100 000×5 до 500 страниц mock вместо около 100 real; бюджет не переносится вслепую |
+| Фильтры assortmentId/storeId в current-report | Документированы | `stockCurrent` использует stockType/changedSince/include, но не query.filter | Ответ stub фильтруется локально по запрошенным id; тест stub не доказывает малый размер реального адресного ответа |
+| Сортировка variant | Документированы code/externalCode/archived/article | Общее упрощённое поле order | Не использовать выдуманный `order=updated,id`; фильтр updated и порядок сортировки — разные возможности |
+| Приём stock-webhook | requestId в query, reportUrl; три повтора после первой попытки | emit не добавляет requestId к URL автоматически; одна HTTP-попытка | Повторы/пачки принимающего API воспроизводятся отдельными тестовыми HTTP-запросами с endpointSecret по контракту магазина |
+
+Отсутствующие свойства mock не обходятся новым публичным API магазина. Отдельные contract fixtures остаются будущими проверками, не заявленным результатом реализации.
