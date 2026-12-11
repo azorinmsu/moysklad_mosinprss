@@ -1,0 +1,126 @@
+{
+  "uid": "gc-lab-02",
+  "title": "02. Heap and Generations",
+  "tags": [
+    "gc-laboratory",
+    "task"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "task_id",
+        "type": "textbox",
+        "label": "task_id",
+        "query": "app",
+        "current": {
+          "text": "app",
+          "value": "app"
+        },
+        "options": [
+          {
+            "text": "app",
+            "value": "app",
+            "selected": true
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "name": "experiment_id",
+        "type": "textbox",
+        "label": "experiment_id",
+        "query": "local",
+        "current": {
+          "text": "local",
+          "value": "local"
+        },
+        "options": [
+          {
+            "text": "local",
+            "value": "local",
+            "selected": true
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "name": "garbage_collector",
+        "type": "textbox",
+        "label": "garbage_collector",
+        "query": "unset",
+        "current": {
+          "text": "unset",
+          "value": "unset"
+        },
+        "options": [
+          {
+            "text": "unset",
+            "value": "unset",
+            "selected": true
+          }
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "How to read this panel",
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Filter with task_id, experiment_id and garbage_collector. Compare two runs by changing experiment_id. histogram_quantile is an approximation. The exact maximum GC pause comes from GC logs or JFR, not from this histogram. A missing series means the metric is unavailable for this collector; it is not zero."
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Heap and Generations",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "jvm_memory_used_bytes{task_id=\"$task_id\", experiment_id=\"$experiment_id\", garbage_collector=\"$garbage_collector\"}",
+          "legendFormat": "{{id}} {{area}}"
+        }
+      ]
+    }
+  ]
+}

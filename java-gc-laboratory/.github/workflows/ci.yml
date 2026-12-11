@@ -1,0 +1,188 @@
+name: laboratory
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Extra stage
+        type: choice
+        options:
+          - none
+          - jvm-experiments
+          - acceptance
+          - verify-patches
+          - benchmark-smoke
+          - load-test-smoke
+          - package
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: chmod +x mvnw scripts/*.sh || true
+      - run: ./mvnw -B -DskipTests package
+
+  unit-tests:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./mvnw -B test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-surefire
+          path: "**/target/surefire-reports/*.xml"
+
+  reproduction-tests:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./mvnw -B test -Preproduction
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduction-surefire
+          path: "**/target/surefire-reports/*.xml"
+
+  analysis:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r analysis/requirements.txt
+      - run: python -m pytest analysis/tests
+
+  jvm-experiments:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'jvm-experiments'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./mvnw -B test -Pjvm-experiments
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jvm-experiments
+          path: |
+            **/target/surefire-reports/*.xml
+            experiments/target/experiment-output/**
+
+  acceptance-tests:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'acceptance'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./mvnw -B test -Pacceptance
+
+  benchmark-smoke:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'benchmark-smoke'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./scripts/run-benchmarks.sh --task 05
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jmh
+          path: results/**/benchmark-result.json
+
+  load-test-smoke:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'load-test-smoke'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check load-testing/k6/lib.js
+      - run: |
+          for file in load-testing/k6/task-*.js; do
+            node --check "$file"
+          done
+
+  verify-patches:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'verify-patches'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: ./scripts/verify-solutions.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch-verification
+          path: teacher/reference-results/patch-verification.md
+
+  generate-report:
+    needs: unit-tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r analysis/requirements.txt
+      - run: python analysis/plot_results.py --task 01 --results results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report
+          path: results/task-01/report.md
+
+  package:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'package'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git archive --format=zip --prefix=java-gc-laboratory/ -o java-gc-laboratory-teacher.zip HEAD
+          git archive --format=zip --prefix=java-gc-laboratory/ -o /tmp/student.zip HEAD
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          src = zipfile.ZipFile("/tmp/student.zip")
+          dst = zipfile.ZipFile("java-gc-laboratory-student.zip", "w")
+          blocked = ("teacher/", ".git/")
+          for item in src.infolist():
+              name = item.filename
+              if name.startswith("java-gc-laboratory/teacher/") or "/teacher/" in name:
+                  continue
+              dst.writestr(item, src.read(item.filename))
+          dst.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archives
+          path: |
+            java-gc-laboratory-student.zip
+            java-gc-laboratory-teacher.zip
