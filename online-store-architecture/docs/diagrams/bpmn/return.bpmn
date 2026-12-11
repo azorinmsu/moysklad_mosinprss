@@ -1,0 +1,860 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Task9" targetNamespace="https://example.com/task9/bpmn" exporter="Task9 shared-model generator" exporterVersion="1">
+  <bpmn:error id="Error_BusinessRejected" name="Доказанный отказ без незавершённого эффекта" errorCode="BUSINESS_REJECTED" />
+  <bpmn:message id="return_start_Message" name="Заявка покупателя" />
+  <bpmn:process id="Process_return" name="BP-08. Частичный возврат товара и денег" isExecutable="false">
+    <bpmn:documentation>Одна заявка относится к одной переданной отгрузке. Количества учитывают одобренные обязательства; refund ограничен исходной оплатой. Приём товара не откатывается из-за сбоя возврата денег. Это аналитическая модель; выражения и HTTP-задачи не являются готовым исполняемым процессом.</bpmn:documentation>
+    <bpmn:startEvent id="return_start" name="Заявка покупателя">
+      <bpmn:documentation>Заявка покупателя</bpmn:documentation>
+      <bpmn:outgoing>return_Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="return_start_Def" messageRef="return_start_Message" />
+    </bpmn:startEvent>
+    <bpmn:businessRuleTask id="return_rules" name="Проверить shipment и доступный возврат">
+      <bpmn:documentation>Проверить shipment и доступный возврат</bpmn:documentation>
+      <bpmn:incoming>return_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_2</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:userTask id="return_decision" name="Рассмотреть заявку">
+      <bpmn:documentation>Рассмотреть заявку</bpmn:documentation>
+      <bpmn:incoming>return_Flow_2</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="return_approved" name="Заявка одобрена?" default="return_Flow_4">
+      <bpmn:documentation>Заявка одобрена?</bpmn:documentation>
+      <bpmn:incoming>return_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>return_Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="return_reject" name="Записать отказ без движений">
+      <bpmn:documentation>Записать отказ без движений</bpmn:documentation>
+      <bpmn:incoming>return_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="return_bad" name="Заявка отклонена">
+      <bpmn:documentation>Заявка отклонена</bpmn:documentation>
+      <bpmn:incoming>return_Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="return_claim" name="Закрепить одобренное количество">
+      <bpmn:documentation>Закрепить одобренное количество</bpmn:documentation>
+      <bpmn:incoming>return_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="return_receipt" name="Принять фактическое количество">
+      <bpmn:documentation>Принять фактическое количество</bpmn:documentation>
+      <bpmn:incoming>return_Flow_7</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:callActivity id="return_stock" name="Создать и проверить salesreturn" calledElement="Process_external-operation">
+      <bpmn:documentation>Создать и проверить salesreturn</bpmn:documentation>
+      <bpmn:incoming>return_Flow_8</bpmn:incoming>
+      <bpmn:incoming>return_Flow_19</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_9</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:serviceTask id="return_obligation" name="STOCK_CONFIRMED; сохранить refund">
+      <bpmn:documentation>STOCK_CONFIRMED; сохранить refund</bpmn:documentation>
+      <bpmn:incoming>return_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="return_refund" name="Вернуть сумму принятой части" calledElement="Process_external-operation">
+      <bpmn:documentation>Вернуть сумму принятой части</bpmn:documentation>
+      <bpmn:incoming>return_Flow_10</bpmn:incoming>
+      <bpmn:incoming>return_Flow_20</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_11</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="return_book" name="Создать и проверить paymentout" calledElement="Process_external-operation">
+      <bpmn:documentation>Создать и проверить paymentout</bpmn:documentation>
+      <bpmn:incoming>return_Flow_11</bpmn:incoming>
+      <bpmn:incoming>return_Flow_21</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_12</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:serviceTask id="return_save" name="Закрыть заявку; сохранить историю">
+      <bpmn:documentation>Закрыть заявку; сохранить историю</bpmn:documentation>
+      <bpmn:incoming>return_Flow_12</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="return_ok" name="Товар и деньги подтверждены">
+      <bpmn:documentation>Товар и деньги подтверждены</bpmn:documentation>
+      <bpmn:incoming>return_Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="return_incident" name="Сохранить подтверждённое; инцидент">
+      <bpmn:documentation>Сохранить подтверждённое; инцидент</bpmn:documentation>
+      <bpmn:incoming>return_Flow_14</bpmn:incoming>
+      <bpmn:incoming>return_Flow_15</bpmn:incoming>
+      <bpmn:incoming>return_Flow_16</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="return_admin" name="Уточнить исход / исправить причину">
+      <bpmn:documentation>Уточнить исход / исправить причину</bpmn:documentation>
+      <bpmn:incoming>return_Flow_17</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="return_resume" name="Какой шаг не подтверждён?" default="return_Flow_21">
+      <bpmn:documentation>Какой шаг не подтверждён?</bpmn:documentation>
+      <bpmn:incoming>return_Flow_18</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>return_Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>return_Flow_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:boundaryEvent id="return_stock_error" name="Ошибка" attachedToRef="return_stock" cancelActivity="true">
+      <bpmn:documentation>Ошибка</bpmn:documentation>
+      <bpmn:outgoing>return_Flow_14</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="return_stock_error_Def" errorRef="Error_BusinessRejected" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="return_refund_error" name="Ошибка" attachedToRef="return_refund" cancelActivity="true">
+      <bpmn:documentation>Ошибка</bpmn:documentation>
+      <bpmn:outgoing>return_Flow_15</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="return_refund_error_Def" errorRef="Error_BusinessRejected" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="return_book_error" name="Ошибка" attachedToRef="return_book" cancelActivity="true">
+      <bpmn:documentation>Ошибка</bpmn:documentation>
+      <bpmn:outgoing>return_Flow_16</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="return_book_error_Def" errorRef="Error_BusinessRejected" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="return_sla" name="Ожидание &gt;5 мин" attachedToRef="return_refund" cancelActivity="false">
+      <bpmn:documentation>Ожидание &gt;5 мин</bpmn:documentation>
+      <bpmn:outgoing>return_Flow_22</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="return_sla_Def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT5M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="return_sla_incident" name="Записать инцидент">
+      <bpmn:documentation>Записать инцидент</bpmn:documentation>
+      <bpmn:incoming>return_Flow_22</bpmn:incoming>
+      <bpmn:outgoing>return_Flow_23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="return_sla_end" name="Инцидент учтён">
+      <bpmn:documentation>Инцидент учтён</bpmn:documentation>
+      <bpmn:incoming>return_Flow_23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="return_Flow_1" sourceRef="return_start" targetRef="return_rules" name="" />
+    <bpmn:sequenceFlow id="return_Flow_2" sourceRef="return_rules" targetRef="return_decision" name="" />
+    <bpmn:sequenceFlow id="return_Flow_3" sourceRef="return_decision" targetRef="return_approved" name="" />
+    <bpmn:sequenceFlow id="return_Flow_4" sourceRef="return_approved" targetRef="return_reject" name="Нет" />
+    <bpmn:sequenceFlow id="return_Flow_5" sourceRef="return_reject" targetRef="return_bad" name="" />
+    <bpmn:sequenceFlow id="return_Flow_6" sourceRef="return_approved" targetRef="return_claim" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="return_Flow_7" sourceRef="return_claim" targetRef="return_receipt" name="" />
+    <bpmn:sequenceFlow id="return_Flow_8" sourceRef="return_receipt" targetRef="return_stock" name="" />
+    <bpmn:sequenceFlow id="return_Flow_9" sourceRef="return_stock" targetRef="return_obligation" name="" />
+    <bpmn:sequenceFlow id="return_Flow_10" sourceRef="return_obligation" targetRef="return_refund" name="" />
+    <bpmn:sequenceFlow id="return_Flow_11" sourceRef="return_refund" targetRef="return_book" name="" />
+    <bpmn:sequenceFlow id="return_Flow_12" sourceRef="return_book" targetRef="return_save" name="" />
+    <bpmn:sequenceFlow id="return_Flow_13" sourceRef="return_save" targetRef="return_ok" name="" />
+    <bpmn:sequenceFlow id="return_Flow_14" sourceRef="return_stock_error" targetRef="return_incident" name="" />
+    <bpmn:sequenceFlow id="return_Flow_15" sourceRef="return_refund_error" targetRef="return_incident" name="" />
+    <bpmn:sequenceFlow id="return_Flow_16" sourceRef="return_book_error" targetRef="return_incident" name="" />
+    <bpmn:sequenceFlow id="return_Flow_17" sourceRef="return_incident" targetRef="return_admin" name="" />
+    <bpmn:sequenceFlow id="return_Flow_18" sourceRef="return_admin" targetRef="return_resume" name="" />
+    <bpmn:sequenceFlow id="return_Flow_19" sourceRef="return_resume" targetRef="return_stock" name="Товар">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Товар</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="return_Flow_20" sourceRef="return_resume" targetRef="return_refund" name="Деньги">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Деньги</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="return_Flow_21" sourceRef="return_resume" targetRef="return_book" name="Только учёт" />
+    <bpmn:sequenceFlow id="return_Flow_22" sourceRef="return_sla" targetRef="return_sla_incident" name="" />
+    <bpmn:sequenceFlow id="return_Flow_23" sourceRef="return_sla_incident" targetRef="return_sla_end" name="" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_return">
+    <bpmn:participant id="return_Pool_shop" name="Магазин" processRef="Process_return" />
+    <bpmn:participant id="return_Pool_buyer" name="Покупатель" />
+    <bpmn:participant id="return_Pool_payment" name="Платёжная заглушка" />
+    <bpmn:participant id="return_Pool_ms" name="МойСклад" />
+    <bpmn:messageFlow id="return_MessageFlow_1" name="shipmentId / позиции" sourceRef="return_Pool_buyer" targetRef="return_start" />
+    <bpmn:messageFlow id="return_MessageFlow_2" name="POST / GET salesreturn" sourceRef="return_stock" targetRef="return_Pool_ms" />
+    <bpmn:messageFlow id="return_MessageFlow_3" name="PUT / GET refunds" sourceRef="return_refund" targetRef="return_Pool_payment" />
+    <bpmn:messageFlow id="return_MessageFlow_4" name="POST / GET paymentout" sourceRef="return_book" targetRef="return_Pool_ms" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_external-operation" name="SP-01. Устойчивая внешняя операция" isExecutable="false">
+    <bpmn:documentation>Одна сохранённая операция; provider, id и body неизменны. UNKNOWN сначала сверяется. Fencing защищает локальную запись, не отменяет ушедший HTTP. Ответ с ошибкой классифицируется до повтора. Это аналитическая модель; выражения и HTTP-задачи не являются готовым исполняемым процессом.</bpmn:documentation>
+    <bpmn:startEvent id="external-operation_start" name="Сохранённая работа">
+      <bpmn:documentation>Сохранённая работа</bpmn:documentation>
+      <bpmn:outgoing>external-operation_Flow_21</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="external-operation_claim" name="Получить lease / fencing">
+      <bpmn:documentation>Получить lease / fencing</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_24</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="external-operation_known" name="Нужна сверка?" default="external-operation_Flow_3">
+      <bpmn:documentation>Нужна сверка?</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_2</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="external-operation_send" name="Отправить прежнюю команду">
+      <bpmn:documentation>Отправить прежнюю команду</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="external-operation_receive" name="Проверить ответ">
+      <bpmn:documentation>Проверить ответ</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_5</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="external-operation_timeout" name="10 секунд" attachedToRef="external-operation_receive" cancelActivity="true">
+      <bpmn:documentation>10 секунд</bpmn:documentation>
+      <bpmn:outgoing>external-operation_Flow_6</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="external-operation_timeout_Def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="external-operation_unknown" name="Сохранить UNKNOWN">
+      <bpmn:documentation>Сохранить UNKNOWN</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="external-operation_lookup" name="Выяснить прежний исход">
+      <bpmn:documentation>Выяснить прежний исход</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_2</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_7</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_17</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_20</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="external-operation_result" name="Каков результат?" default="external-operation_Flow_12">
+      <bpmn:documentation>Каков результат?</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_5</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_11</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="external-operation_commit" name="Проверить fencing; сохранить">
+      <bpmn:documentation>Проверить fencing; сохранить</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="external-operation_ok" name="CONFIRMED">
+      <bpmn:documentation>CONFIRMED</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_10</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="external-operation_reject" name="Доказанный отказ">
+      <bpmn:documentation>Доказанный отказ</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_11</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_23</bpmn:incoming>
+      <bpmn:errorEventDefinition id="external-operation_reject_Def" errorRef="Error_BusinessRejected" />
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="external-operation_age" name="Ожидание &gt;5 мин?" default="external-operation_Flow_14">
+      <bpmn:documentation>Ожидание &gt;5 мин?</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_12</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="external-operation_incident" name="Зарегистрировать инцидент">
+      <bpmn:documentation>Зарегистрировать инцидент</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_13</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="external-operation_pause" name="Backoff / срок 429">
+      <bpmn:documentation>Backoff / срок 429</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_14</bpmn:incoming>
+      <bpmn:incoming>external-operation_Flow_15</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_16</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="external-operation_pause_Def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${persistedRetryDelay}</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="external-operation_review" name="Нужен оператор?" default="external-operation_Flow_17">
+      <bpmn:documentation>Нужен оператор?</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_16</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="external-operation_human" name="Разрешить неоднозначность">
+      <bpmn:documentation>Разрешить неоднозначность</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_19</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="external-operation_check" name="Сохранить NEEDS_REVIEW">
+      <bpmn:documentation>Сохранить NEEDS_REVIEW</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_18</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="external-operation_done" name="Итог уже сохранён?" default="external-operation_Flow_24">
+      <bpmn:documentation>Итог уже сохранён?</bpmn:documentation>
+      <bpmn:incoming>external-operation_Flow_21</bpmn:incoming>
+      <bpmn:outgoing>external-operation_Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_23</bpmn:outgoing>
+      <bpmn:outgoing>external-operation_Flow_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="external-operation_Flow_1" sourceRef="external-operation_claim" targetRef="external-operation_known" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_2" sourceRef="external-operation_known" targetRef="external-operation_lookup" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_3" sourceRef="external-operation_known" targetRef="external-operation_send" name="Нет" />
+    <bpmn:sequenceFlow id="external-operation_Flow_4" sourceRef="external-operation_send" targetRef="external-operation_receive" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_5" sourceRef="external-operation_receive" targetRef="external-operation_result" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_6" sourceRef="external-operation_timeout" targetRef="external-operation_unknown" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_7" sourceRef="external-operation_unknown" targetRef="external-operation_lookup" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_8" sourceRef="external-operation_lookup" targetRef="external-operation_result" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_9" sourceRef="external-operation_result" targetRef="external-operation_commit" name="Успех">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Успех</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_10" sourceRef="external-operation_commit" targetRef="external-operation_ok" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_11" sourceRef="external-operation_result" targetRef="external-operation_reject" name="Отказ без эффекта">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Отказ без эффекта</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_12" sourceRef="external-operation_result" targetRef="external-operation_age" name="Не установлен" />
+    <bpmn:sequenceFlow id="external-operation_Flow_13" sourceRef="external-operation_age" targetRef="external-operation_incident" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_14" sourceRef="external-operation_age" targetRef="external-operation_pause" name="Нет" />
+    <bpmn:sequenceFlow id="external-operation_Flow_15" sourceRef="external-operation_incident" targetRef="external-operation_pause" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_16" sourceRef="external-operation_pause" targetRef="external-operation_review" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_17" sourceRef="external-operation_review" targetRef="external-operation_lookup" name="Нет" />
+    <bpmn:sequenceFlow id="external-operation_Flow_18" sourceRef="external-operation_review" targetRef="external-operation_check" name="Да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_19" sourceRef="external-operation_check" targetRef="external-operation_human" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_20" sourceRef="external-operation_human" targetRef="external-operation_lookup" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_21" sourceRef="external-operation_start" targetRef="external-operation_done" name="" />
+    <bpmn:sequenceFlow id="external-operation_Flow_22" sourceRef="external-operation_done" targetRef="external-operation_ok" name="CONFIRMED">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">CONFIRMED</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_23" sourceRef="external-operation_done" targetRef="external-operation_reject" name="REJECTED">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">REJECTED</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="external-operation_Flow_24" sourceRef="external-operation_done" targetRef="external-operation_claim" name="Незавершено" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_external-operation">
+    <bpmn:participant id="external-operation_Pool_shop" name="Магазин" processRef="Process_external-operation" />
+    <bpmn:participant id="external-operation_Pool_provider" name="Внешний провайдер" />
+    <bpmn:messageFlow id="external-operation_MessageFlow_1" name="Команда с прежним id" sourceRef="external-operation_send" targetRef="external-operation_Pool_provider" />
+    <bpmn:messageFlow id="external-operation_MessageFlow_2" name="Ответ" sourceRef="external-operation_Pool_provider" targetRef="external-operation_receive" />
+    <bpmn:messageFlow id="external-operation_MessageFlow_3" name="GET результата" sourceRef="external-operation_lookup" targetRef="external-operation_Pool_provider" />
+    <bpmn:messageFlow id="external-operation_MessageFlow_4" name="Проверенные факты" sourceRef="external-operation_Pool_provider" targetRef="external-operation_lookup" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="return_Diagram" name="BP-08. Частичный возврат товара и денег">
+    <bpmndi:BPMNPlane id="return_Plane" bpmnElement="Collaboration_return">
+      <bpmndi:BPMNShape id="return_Pool_shop_DI" bpmnElement="return_Pool_shop" isHorizontal="true">
+        <dc:Bounds x="40" y="160" width="980" height="785" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_Pool_buyer_DI" bpmnElement="return_Pool_buyer" isHorizontal="true">
+        <dc:Bounds x="40" y="60" width="980" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_Pool_payment_DI" bpmnElement="return_Pool_payment" isHorizontal="true">
+        <dc:Bounds x="1080" y="180" width="140" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_Pool_ms_DI" bpmnElement="return_Pool_ms" isHorizontal="true">
+        <dc:Bounds x="1080" y="390" width="140" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_start_DI" bpmnElement="return_start">
+        <dc:Bounds x="150" y="210" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_rules_DI" bpmnElement="return_rules">
+        <dc:Bounds x="280" y="200" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_decision_DI" bpmnElement="return_decision">
+        <dc:Bounds x="460" y="200" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_approved_DI" bpmnElement="return_approved">
+        <dc:Bounds x="680" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_reject_DI" bpmnElement="return_reject">
+        <dc:Bounds x="820" y="200" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_bad_DI" bpmnElement="return_bad">
+        <dc:Bounds x="870" y="330" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_claim_DI" bpmnElement="return_claim">
+        <dc:Bounds x="640" y="320" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_receipt_DI" bpmnElement="return_receipt">
+        <dc:Bounds x="460" y="320" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_stock_DI" bpmnElement="return_stock" isExpanded="false">
+        <dc:Bounds x="280" y="320" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_obligation_DI" bpmnElement="return_obligation">
+        <dc:Bounds x="100" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_refund_DI" bpmnElement="return_refund" isExpanded="false">
+        <dc:Bounds x="280" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_book_DI" bpmnElement="return_book" isExpanded="false">
+        <dc:Bounds x="460" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_save_DI" bpmnElement="return_save">
+        <dc:Bounds x="640" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_ok_DI" bpmnElement="return_ok">
+        <dc:Bounds x="870" y="450" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_incident_DI" bpmnElement="return_incident">
+        <dc:Bounds x="460" y="680" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_admin_DI" bpmnElement="return_admin">
+        <dc:Bounds x="640" y="680" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_resume_DI" bpmnElement="return_resume">
+        <dc:Bounds x="320" y="685" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_stock_error_DI" bpmnElement="return_stock_error">
+        <dc:Bounds x="397" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_refund_error_DI" bpmnElement="return_refund_error">
+        <dc:Bounds x="397" y="492" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_book_error_DI" bpmnElement="return_book_error">
+        <dc:Bounds x="577" y="492" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_sla_DI" bpmnElement="return_sla">
+        <dc:Bounds x="288" y="492" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_sla_incident_DI" bpmnElement="return_sla_incident">
+        <dc:Bounds x="100" y="800" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="return_sla_end_DI" bpmnElement="return_sla_end">
+        <dc:Bounds x="330" y="810" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="return_Flow_1_DI" bpmnElement="return_Flow_1">
+        <di:waypoint x="190.0" y="230.0" />
+        <di:waypoint x="200" y="230.0" />
+        <di:waypoint x="200" y="240" />
+        <di:waypoint x="260" y="240" />
+        <di:waypoint x="260" y="235.0" />
+        <di:waypoint x="280.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_2_DI" bpmnElement="return_Flow_2">
+        <di:waypoint x="420.0" y="235.0" />
+        <di:waypoint x="440" y="235.0" />
+        <di:waypoint x="460.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_3_DI" bpmnElement="return_Flow_3">
+        <di:waypoint x="600.0" y="235.0" />
+        <di:waypoint x="620" y="235.0" />
+        <di:waypoint x="620" y="230" />
+        <di:waypoint x="680.0" y="230.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_4_DI" bpmnElement="return_Flow_4">
+        <di:waypoint x="730.0" y="230.0" />
+        <di:waypoint x="740" y="230.0" />
+        <di:waypoint x="740" y="240" />
+        <di:waypoint x="800" y="240" />
+        <di:waypoint x="800" y="235.0" />
+        <di:waypoint x="820.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_5_DI" bpmnElement="return_Flow_5">
+        <di:waypoint x="890.0" y="270.0" />
+        <di:waypoint x="890.0" y="330.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_6_DI" bpmnElement="return_Flow_6">
+        <di:waypoint x="680.0" y="230.0" />
+        <di:waypoint x="660" y="230.0" />
+        <di:waypoint x="660" y="250" />
+        <di:waypoint x="620" y="250" />
+        <di:waypoint x="620" y="355.0" />
+        <di:waypoint x="640.0" y="355.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_7_DI" bpmnElement="return_Flow_7">
+        <di:waypoint x="640.0" y="355.0" />
+        <di:waypoint x="620" y="355.0" />
+        <di:waypoint x="600.0" y="355.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_8_DI" bpmnElement="return_Flow_8">
+        <di:waypoint x="460.0" y="355.0" />
+        <di:waypoint x="440" y="355.0" />
+        <di:waypoint x="420.0" y="355.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_9_DI" bpmnElement="return_Flow_9">
+        <di:waypoint x="280.0" y="355.0" />
+        <di:waypoint x="260" y="355.0" />
+        <di:waypoint x="260" y="475.0" />
+        <di:waypoint x="240.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_10_DI" bpmnElement="return_Flow_10">
+        <di:waypoint x="240.0" y="475.0" />
+        <di:waypoint x="260" y="475.0" />
+        <di:waypoint x="280.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_11_DI" bpmnElement="return_Flow_11">
+        <di:waypoint x="420.0" y="475.0" />
+        <di:waypoint x="440" y="475.0" />
+        <di:waypoint x="460.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_12_DI" bpmnElement="return_Flow_12">
+        <di:waypoint x="600.0" y="475.0" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="640.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_13_DI" bpmnElement="return_Flow_13">
+        <di:waypoint x="780.0" y="475.0" />
+        <di:waypoint x="800" y="475.0" />
+        <di:waypoint x="800" y="470" />
+        <di:waypoint x="870.0" y="470.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_14_DI" bpmnElement="return_Flow_14">
+        <di:waypoint x="433.0" y="390.0" />
+        <di:waypoint x="450" y="390.0" />
+        <di:waypoint x="450" y="720" />
+        <di:waypoint x="440" y="720" />
+        <di:waypoint x="440" y="715.0" />
+        <di:waypoint x="460.0" y="715.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_15_DI" bpmnElement="return_Flow_15">
+        <di:waypoint x="433.0" y="510.0" />
+        <di:waypoint x="450" y="510.0" />
+        <di:waypoint x="450" y="560" />
+        <di:waypoint x="440" y="560" />
+        <di:waypoint x="440" y="715.0" />
+        <di:waypoint x="460.0" y="715.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_16_DI" bpmnElement="return_Flow_16">
+        <di:waypoint x="613.0" y="510.0" />
+        <di:waypoint x="630" y="510.0" />
+        <di:waypoint x="630" y="720" />
+        <di:waypoint x="620" y="720" />
+        <di:waypoint x="620" y="715.0" />
+        <di:waypoint x="600.0" y="715.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_17_DI" bpmnElement="return_Flow_17">
+        <di:waypoint x="600.0" y="715.0" />
+        <di:waypoint x="620" y="715.0" />
+        <di:waypoint x="640.0" y="715.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_18_DI" bpmnElement="return_Flow_18">
+        <di:waypoint x="640.0" y="715.0" />
+        <di:waypoint x="620" y="715.0" />
+        <di:waypoint x="620" y="670" />
+        <di:waypoint x="345.0" y="670" />
+        <di:waypoint x="345.0" y="685.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_19_DI" bpmnElement="return_Flow_19">
+        <di:waypoint x="320.0" y="710.0" />
+        <di:waypoint x="230" y="710" />
+        <di:waypoint x="230" y="520" />
+        <di:waypoint x="250" y="520" />
+        <di:waypoint x="250" y="360" />
+        <di:waypoint x="260" y="360" />
+        <di:waypoint x="260" y="355.0" />
+        <di:waypoint x="280.0" y="355.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_20_DI" bpmnElement="return_Flow_20">
+        <di:waypoint x="345.0" y="685.0" />
+        <di:waypoint x="345.0" y="670" />
+        <di:waypoint x="340" y="670" />
+        <di:waypoint x="340" y="560" />
+        <di:waypoint x="450" y="560" />
+        <di:waypoint x="450" y="480" />
+        <di:waypoint x="440" y="480" />
+        <di:waypoint x="440" y="475.0" />
+        <di:waypoint x="420.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_21_DI" bpmnElement="return_Flow_21">
+        <di:waypoint x="370.0" y="710.0" />
+        <di:waypoint x="380" y="710.0" />
+        <di:waypoint x="380" y="570" />
+        <di:waypoint x="530" y="570" />
+        <di:waypoint x="530.0" y="510.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_22_DI" bpmnElement="return_Flow_22">
+        <di:waypoint x="288.0" y="510.0" />
+        <di:waypoint x="270" y="510.0" />
+        <di:waypoint x="270" y="530" />
+        <di:waypoint x="170" y="530" />
+        <di:waypoint x="170.0" y="800.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_Flow_23_DI" bpmnElement="return_Flow_23">
+        <di:waypoint x="240.0" y="835.0" />
+        <di:waypoint x="260" y="835.0" />
+        <di:waypoint x="260" y="830" />
+        <di:waypoint x="330.0" y="830.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_MessageFlow_1_DI" bpmnElement="return_MessageFlow_1">
+        <di:waypoint x="170.0" y="140.0" />
+        <di:waypoint x="170.0" y="210.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_MessageFlow_2_DI" bpmnElement="return_MessageFlow_2">
+        <di:waypoint x="420.0" y="355.0" />
+        <di:waypoint x="440" y="355.0" />
+        <di:waypoint x="440" y="360" />
+        <di:waypoint x="450" y="360" />
+        <di:waypoint x="450" y="420" />
+        <di:waypoint x="1060" y="420" />
+        <di:waypoint x="1060" y="415.0" />
+        <di:waypoint x="1080.0" y="415.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_MessageFlow_3_DI" bpmnElement="return_MessageFlow_3">
+        <di:waypoint x="420.0" y="475.0" />
+        <di:waypoint x="440" y="475.0" />
+        <di:waypoint x="440" y="440" />
+        <di:waypoint x="450" y="440" />
+        <di:waypoint x="450" y="430" />
+        <di:waypoint x="1060" y="430" />
+        <di:waypoint x="1060" y="325.0" />
+        <di:waypoint x="1080.0" y="325.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="return_MessageFlow_4_DI" bpmnElement="return_MessageFlow_4">
+        <di:waypoint x="600.0" y="475.0" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="620" y="480" />
+        <di:waypoint x="630" y="480" />
+        <di:waypoint x="630" y="540" />
+        <di:waypoint x="1060" y="540" />
+        <di:waypoint x="1060" y="475.0" />
+        <di:waypoint x="1080.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="external-operation_Diagram" name="SP-01. Устойчивая внешняя операция">
+    <bpmndi:BPMNPlane id="external-operation_Plane" bpmnElement="Collaboration_external-operation">
+      <bpmndi:BPMNShape id="external-operation_Pool_shop_DI" bpmnElement="external-operation_Pool_shop" isHorizontal="true">
+        <dc:Bounds x="40" y="160" width="980" height="785" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_Pool_provider_DI" bpmnElement="external-operation_Pool_provider" isHorizontal="true">
+        <dc:Bounds x="1080" y="180" width="140" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_start_DI" bpmnElement="external-operation_start">
+        <dc:Bounds x="150" y="210" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_claim_DI" bpmnElement="external-operation_claim">
+        <dc:Bounds x="460" y="200" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_known_DI" bpmnElement="external-operation_known">
+        <dc:Bounds x="680" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_send_DI" bpmnElement="external-operation_send">
+        <dc:Bounds x="820" y="200" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_receive_DI" bpmnElement="external-operation_receive">
+        <dc:Bounds x="820" y="320" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_timeout_DI" bpmnElement="external-operation_timeout">
+        <dc:Bounds x="828" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_unknown_DI" bpmnElement="external-operation_unknown">
+        <dc:Bounds x="820" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_lookup_DI" bpmnElement="external-operation_lookup">
+        <dc:Bounds x="640" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_result_DI" bpmnElement="external-operation_result">
+        <dc:Bounds x="500" y="445" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_commit_DI" bpmnElement="external-operation_commit">
+        <dc:Bounds x="280" y="440" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_ok_DI" bpmnElement="external-operation_ok">
+        <dc:Bounds x="150" y="450" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_reject_DI" bpmnElement="external-operation_reject">
+        <dc:Bounds x="510" y="570" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_age_DI" bpmnElement="external-operation_age">
+        <dc:Bounds x="680" y="565" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_incident_DI" bpmnElement="external-operation_incident">
+        <dc:Bounds x="820" y="560" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_pause_DI" bpmnElement="external-operation_pause">
+        <dc:Bounds x="690" y="690" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_review_DI" bpmnElement="external-operation_review">
+        <dc:Bounds x="500" y="805" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_human_DI" bpmnElement="external-operation_human">
+        <dc:Bounds x="280" y="800" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_check_DI" bpmnElement="external-operation_check">
+        <dc:Bounds x="100" y="800" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="external-operation_done_DI" bpmnElement="external-operation_done">
+        <dc:Bounds x="320" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="external-operation_Flow_1_DI" bpmnElement="external-operation_Flow_1">
+        <di:waypoint x="600.0" y="235.0" />
+        <di:waypoint x="620" y="235.0" />
+        <di:waypoint x="620" y="230" />
+        <di:waypoint x="680.0" y="230.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_2_DI" bpmnElement="external-operation_Flow_2">
+        <di:waypoint x="680.0" y="230.0" />
+        <di:waypoint x="660" y="230.0" />
+        <di:waypoint x="660" y="250" />
+        <di:waypoint x="620" y="250" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="640.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_3_DI" bpmnElement="external-operation_Flow_3">
+        <di:waypoint x="730.0" y="230.0" />
+        <di:waypoint x="740" y="230.0" />
+        <di:waypoint x="740" y="240" />
+        <di:waypoint x="800" y="240" />
+        <di:waypoint x="800" y="235.0" />
+        <di:waypoint x="820.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_4_DI" bpmnElement="external-operation_Flow_4">
+        <di:waypoint x="890.0" y="270.0" />
+        <di:waypoint x="890.0" y="320.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_5_DI" bpmnElement="external-operation_Flow_5">
+        <di:waypoint x="820.0" y="355.0" />
+        <di:waypoint x="800" y="355.0" />
+        <di:waypoint x="800" y="360" />
+        <di:waypoint x="560" y="360" />
+        <di:waypoint x="560" y="470" />
+        <di:waypoint x="550.0" y="470.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_6_DI" bpmnElement="external-operation_Flow_6">
+        <di:waypoint x="828.0" y="390.0" />
+        <di:waypoint x="810" y="390.0" />
+        <di:waypoint x="810" y="310" />
+        <di:waypoint x="980" y="310" />
+        <di:waypoint x="980" y="475.0" />
+        <di:waypoint x="960.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_7_DI" bpmnElement="external-operation_Flow_7">
+        <di:waypoint x="820.0" y="475.0" />
+        <di:waypoint x="800" y="475.0" />
+        <di:waypoint x="780.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_8_DI" bpmnElement="external-operation_Flow_8">
+        <di:waypoint x="640.0" y="475.0" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="620" y="470" />
+        <di:waypoint x="550.0" y="470.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_9_DI" bpmnElement="external-operation_Flow_9">
+        <di:waypoint x="500.0" y="470.0" />
+        <di:waypoint x="480" y="470.0" />
+        <di:waypoint x="480" y="480" />
+        <di:waypoint x="440" y="480" />
+        <di:waypoint x="440" y="475.0" />
+        <di:waypoint x="420.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_10_DI" bpmnElement="external-operation_Flow_10">
+        <di:waypoint x="280.0" y="475.0" />
+        <di:waypoint x="260" y="475.0" />
+        <di:waypoint x="260" y="470" />
+        <di:waypoint x="190.0" y="470.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_11_DI" bpmnElement="external-operation_Flow_11">
+        <di:waypoint x="500.0" y="470.0" />
+        <di:waypoint x="450" y="470" />
+        <di:waypoint x="450" y="590" />
+        <di:waypoint x="510.0" y="590.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_12_DI" bpmnElement="external-operation_Flow_12">
+        <di:waypoint x="550.0" y="470.0" />
+        <di:waypoint x="600" y="470" />
+        <di:waypoint x="600" y="590" />
+        <di:waypoint x="680.0" y="590.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_13_DI" bpmnElement="external-operation_Flow_13">
+        <di:waypoint x="730.0" y="590.0" />
+        <di:waypoint x="740" y="590.0" />
+        <di:waypoint x="740" y="600" />
+        <di:waypoint x="800" y="600" />
+        <di:waypoint x="800" y="595.0" />
+        <di:waypoint x="820.0" y="595.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_14_DI" bpmnElement="external-operation_Flow_14">
+        <di:waypoint x="730.0" y="590.0" />
+        <di:waypoint x="780" y="590" />
+        <di:waypoint x="780" y="680" />
+        <di:waypoint x="710" y="680" />
+        <di:waypoint x="710.0" y="690.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_15_DI" bpmnElement="external-operation_Flow_15">
+        <di:waypoint x="820.0" y="595.0" />
+        <di:waypoint x="800" y="595.0" />
+        <di:waypoint x="800" y="710" />
+        <di:waypoint x="730.0" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_16_DI" bpmnElement="external-operation_Flow_16">
+        <di:waypoint x="690.0" y="710.0" />
+        <di:waypoint x="560" y="710" />
+        <di:waypoint x="560" y="830" />
+        <di:waypoint x="550.0" y="830.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_17_DI" bpmnElement="external-operation_Flow_17">
+        <di:waypoint x="550.0" y="830.0" />
+        <di:waypoint x="610" y="830" />
+        <di:waypoint x="610" y="480" />
+        <di:waypoint x="620" y="480" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="640.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_18_DI" bpmnElement="external-operation_Flow_18">
+        <di:waypoint x="525.0" y="805.0" />
+        <di:waypoint x="525.0" y="790" />
+        <di:waypoint x="260" y="790" />
+        <di:waypoint x="260" y="835.0" />
+        <di:waypoint x="240.0" y="835.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_19_DI" bpmnElement="external-operation_Flow_19">
+        <di:waypoint x="240.0" y="835.0" />
+        <di:waypoint x="260" y="835.0" />
+        <di:waypoint x="280.0" y="835.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_20_DI" bpmnElement="external-operation_Flow_20">
+        <di:waypoint x="420.0" y="835.0" />
+        <di:waypoint x="440" y="835.0" />
+        <di:waypoint x="440" y="540" />
+        <di:waypoint x="620" y="540" />
+        <di:waypoint x="620" y="475.0" />
+        <di:waypoint x="640.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_21_DI" bpmnElement="external-operation_Flow_21">
+        <di:waypoint x="190.0" y="230.0" />
+        <di:waypoint x="320.0" y="230.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_22_DI" bpmnElement="external-operation_Flow_22">
+        <di:waypoint x="320.0" y="230.0" />
+        <di:waypoint x="270" y="230" />
+        <di:waypoint x="270" y="440" />
+        <di:waypoint x="170" y="440" />
+        <di:waypoint x="170.0" y="450.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_23_DI" bpmnElement="external-operation_Flow_23">
+        <di:waypoint x="370.0" y="230.0" />
+        <di:waypoint x="430" y="230" />
+        <di:waypoint x="430" y="560" />
+        <di:waypoint x="530" y="560" />
+        <di:waypoint x="530.0" y="570.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_Flow_24_DI" bpmnElement="external-operation_Flow_24">
+        <di:waypoint x="370.0" y="230.0" />
+        <di:waypoint x="380" y="230.0" />
+        <di:waypoint x="380" y="240" />
+        <di:waypoint x="440" y="240" />
+        <di:waypoint x="440" y="235.0" />
+        <di:waypoint x="460.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_MessageFlow_1_DI" bpmnElement="external-operation_MessageFlow_1">
+        <di:waypoint x="960.0" y="235.0" />
+        <di:waypoint x="980" y="235.0" />
+        <di:waypoint x="980" y="240" />
+        <di:waypoint x="1060" y="240" />
+        <di:waypoint x="1060" y="235.0" />
+        <di:waypoint x="1080.0" y="235.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_MessageFlow_2_DI" bpmnElement="external-operation_MessageFlow_2">
+        <di:waypoint x="1080.0" y="325.0" />
+        <di:waypoint x="1060" y="325.0" />
+        <di:waypoint x="1060" y="360" />
+        <di:waypoint x="980" y="360" />
+        <di:waypoint x="980" y="355.0" />
+        <di:waypoint x="960.0" y="355.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_MessageFlow_3_DI" bpmnElement="external-operation_MessageFlow_3">
+        <di:waypoint x="710.0" y="440.0" />
+        <di:waypoint x="710" y="300" />
+        <di:waypoint x="1060" y="300" />
+        <di:waypoint x="1060" y="325.0" />
+        <di:waypoint x="1080.0" y="325.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="external-operation_MessageFlow_4_DI" bpmnElement="external-operation_MessageFlow_4">
+        <di:waypoint x="1080.0" y="325.0" />
+        <di:waypoint x="1060" y="325.0" />
+        <di:waypoint x="1060" y="520" />
+        <di:waypoint x="800" y="520" />
+        <di:waypoint x="800" y="475.0" />
+        <di:waypoint x="780.0" y="475.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

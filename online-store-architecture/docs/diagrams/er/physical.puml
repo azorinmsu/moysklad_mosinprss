@@ -1,6 +1,275 @@
 @startuml
-title TODO: physical
-' Требования к содержимому: docs/diagrams/er/README.md
-' В сдаче вместо этой заглушки должна быть диаграмма.
-' Готового решения в шаблоне нет намеренно.
+title Task9 — physical ERD — 18 таблиц, RUB
+hide methods
+hide stereotypes
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam linetype ortho
+left to right direction
+entity "users" as users {
+  * id : uuid <<PK>>
+  email : varchar(254) <<UQ>>
+  password_hash : text
+  name : varchar(200)
+  phone : varchar(32)
+  * role : user_role
+  moysklad_counterparty_id : uuid <<UQ>>
+  * cart_version : bigint
+  * auth_data : jsonb
+  disabled_at : timestamptz
+  * created_at : timestamptz
+}
+entity "categories" as categories {
+  * id : uuid <<PK>>
+  * moysklad_id : uuid <<UQ>>
+  parent_id : uuid
+  * name : varchar(255)
+  * archived : boolean
+}
+entity "products" as products {
+  * id : uuid <<PK>>
+  * moysklad_id : uuid
+  * kind : product_kind
+  parent_product_id : uuid
+  category_id : uuid
+  * name : varchar(255)
+  article : varchar(255)
+  description : text
+  * characteristics : jsonb
+  * images : jsonb
+  * unit_code : varchar(32)
+  * allows_fractional : boolean
+  * sellable : boolean
+  * archived : boolean
+  unit_price : numeric(19,6)
+  * tax_data : jsonb
+  price_observed_at : timestamptz
+  observed_at : timestamptz
+  external_deleted_at : timestamptz
+}
+entity "warehouses" as warehouses {
+  * id : uuid <<PK>>
+  * moysklad_id : uuid <<UQ>>
+  * name : varchar(255)
+  * priority : integer
+  * archived : boolean
+}
+entity "stock" as stock {
+  * product_id : uuid
+  * warehouse_id : uuid
+  stock_quantity : numeric(18,6)
+  reserve_quantity : numeric(18,6)
+  in_transit_quantity : numeric(18,6)
+  free_stock : numeric(18,6)
+  * quality : stock_quality
+  observed_at : timestamptz
+  gate_operation_id : uuid
+}
+entity "cart_items" as cart_items {
+  * user_id : uuid
+  * product_id : uuid
+  * quantity : numeric(18,6)
+  shown_unit_price : numeric(19,6)
+  * updated_at : timestamptz
+}
+entity "orders" as orders {
+  * id : uuid <<PK>>
+  * number : bigint <<UQ>>
+  * user_id : uuid
+  * warehouse_id : uuid
+  moysklad_order_id : uuid <<UQ>>
+  counterparty_id_snapshot : uuid
+  * status : order_status
+  * payment_status : payment_status
+  * reservation_status : reservation_status
+  * total : numeric(19,2)
+  * customer_snapshot : jsonb
+  payment_due_at : timestamptz
+  * commands_blocked : boolean
+  * legal_hold : boolean
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "order_items" as order_items {
+  * id : uuid <<PK>>
+  * order_id : uuid
+  * product_id : uuid
+  * name_snapshot : varchar(255)
+  * characteristics_snapshot : jsonb
+  * unit_snapshot : varchar(32)
+  * tax_snapshot : jsonb
+  * unit_price : numeric(19,6)
+  * quantity : numeric(18,6)
+  * line_total : numeric(19,2)
+  * reserved_quantity : numeric(18,6)
+  * cancelled_quantity : numeric(18,6)
+  * shipped_quantity : numeric(18,6)
+  * handed_over_quantity : numeric(18,6)
+  * returned_quantity : numeric(18,6)
+}
+entity "order_history" as order_history {
+  * id : uuid <<PK>>
+  * order_id : uuid
+  actor_user_id : uuid
+  operation_id : uuid
+  * event_type : varchar(64)
+  * order_version : bigint
+  * details : jsonb
+  * created_at : timestamptz
+}
+entity "payments" as payments {
+  * id : uuid <<PK>>
+  * order_id : uuid
+  * operation_id : uuid <<UQ>>
+  provider_payment_id : varchar(200) <<UQ>>
+  * amount : numeric(19,2)
+  confirmed_at : timestamptz
+  rejected_at : timestamptz
+  moysklad_paymentin_id : uuid <<UQ>>
+  paymentin_operation_id : uuid <<UQ>>
+  * created_at : timestamptz
+}
+entity "shipments" as shipments {
+  * id : uuid <<PK>>
+  * order_id : uuid
+  * operation_id : uuid <<UQ>>
+  moysklad_demand_id : uuid <<UQ>>
+  * status : shipment_status
+  confirmed_at : timestamptz
+  handed_over_at : timestamptz
+  * created_at : timestamptz
+}
+entity "shipment_items" as shipment_items {
+  * id : uuid <<PK>>
+  * shipment_id : uuid
+  * order_id : uuid
+  * order_item_id : uuid
+  * quantity : numeric(18,6)
+}
+entity "return_requests" as return_requests {
+  * id : uuid <<PK>>
+  * shipment_id : uuid
+  * order_id : uuid
+  * requested_by : uuid
+  operation_id : uuid <<UQ>>
+  moysklad_salesreturn_id : uuid <<UQ>>
+  * status : return_status
+  reason : text
+  * created_at : timestamptz
+  completed_at : timestamptz
+}
+entity "return_items" as return_items {
+  * id : uuid <<PK>>
+  * return_request_id : uuid
+  * shipment_id : uuid
+  * order_id : uuid
+  * shipment_item_id : uuid
+  * requested_quantity : numeric(18,6)
+  * approved_quantity : numeric(18,6)
+  * received_quantity : numeric(18,6)
+  * compensation : numeric(19,2)
+}
+entity "refunds" as refunds {
+  * id : uuid <<PK>>
+  * payment_id : uuid
+  * order_id : uuid
+  * operation_id : uuid <<UQ>>
+  return_request_id : uuid
+  cancellation_operation_id : uuid
+  provider_refund_id : varchar(200) <<UQ>>
+  * amount : numeric(19,2)
+  * allocations : jsonb
+  confirmed_at : timestamptz
+  moysklad_paymentout_id : uuid <<UQ>>
+  paymentout_operation_id : uuid <<UQ>>
+  * created_at : timestamptz
+}
+entity "integration_operations" as integration_operations {
+  * id : uuid <<PK>>
+  parent_operation_id : uuid
+  order_id : uuid
+  actor_user_id : uuid
+  * provider : provider_kind
+  * kind : varchar(64)
+  * state : operation_state
+  * idempotency_scope : varchar(200)
+  idempotency_key : varchar(200)
+  * request_hash : varchar(64)
+  sync_id : uuid <<UQ>>
+  external_id : varchar(200)
+  payload : jsonb
+  result : jsonb
+  error_message : text
+  * attempts : integer
+  next_attempt_at : timestamptz
+  lease_owner : uuid
+  lease_until : timestamptz
+  * fencing_token : bigint
+  * version : bigint
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "webhook_messages" as webhook_messages {
+  * id : uuid <<PK>>
+  * provider : provider_kind
+  * request_id : varchar(200)
+  * payload_hash : varchar(64)
+  payload : jsonb
+  * event_results : jsonb
+  * state : operation_state
+  * attempts : integer
+  next_attempt_at : timestamptz
+  lease_owner : uuid
+  lease_until : timestamptz
+  * fencing_token : bigint
+  * received_at : timestamptz
+  processed_at : timestamptz
+}
+entity "synchronization_state" as synchronization_state {
+  * stream_key : varchar(100) <<PK>>
+  cursor : jsonb
+  * generation : bigint
+  last_increment_success_at : timestamptz
+  last_full_success_at : timestamptz
+  lease_owner : uuid
+  lease_until : timestamptz
+  last_error : text
+}
+categories |o--o{ categories : "parent_id"
+products |o--o{ products : "parent_product_id"
+categories |o--o{ products : "category_id"
+products ||--o{ stock : "product_id"
+warehouses ||--o{ stock : "warehouse_id"
+integration_operations |o--o{ stock : "gate_operation_id"
+users ||--o{ cart_items : "user_id"
+products ||--o{ cart_items : "product_id"
+users ||--o{ orders : "user_id"
+warehouses ||--o{ orders : "warehouse_id"
+orders ||--o{ order_items : "order_id"
+products ||--o{ order_items : "product_id"
+orders ||--o{ order_history : "order_id"
+users |o--o{ order_history : "actor_user_id"
+integration_operations |o--o{ order_history : "operation_id"
+orders ||--o{ payments : "order_id"
+integration_operations ||--o| payments : "operation_id"
+integration_operations |o--o| payments : "paymentin_operation_id"
+orders ||--o{ shipments : "order_id"
+integration_operations ||--o| shipments : "operation_id"
+shipments ||--o{ shipment_items : "shipment_id,order_id"
+order_items ||--o{ shipment_items : "order_item_id,order_id"
+shipments ||--o{ return_requests : "shipment_id,order_id"
+users ||--o{ return_requests : "requested_by"
+integration_operations |o--o| return_requests : "operation_id"
+return_requests ||--o{ return_items : "return_request_id,shipment_id,order_id"
+shipment_items ||--o{ return_items : "shipment_item_id,shipment_id,order_id"
+payments ||--o{ refunds : "payment_id,order_id"
+return_requests |o--o{ refunds : "return_request_id"
+integration_operations |o--o{ refunds : "cancellation_operation_id"
+integration_operations ||--o| refunds : "operation_id"
+integration_operations |o--o| refunds : "paymentout_operation_id"
+integration_operations |o--o{ integration_operations : "parent_operation_id"
+orders |o--o{ integration_operations : "order_id"
+users |o--o{ integration_operations : "actor_user_id"
 @enduml

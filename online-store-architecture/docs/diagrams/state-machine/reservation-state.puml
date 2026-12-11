@@ -1,0 +1,47 @@
+@startuml
+title Task9 — Резерв в учёте
+hide empty description
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam dpi 150
+skinparam state {
+  BackgroundColor #F3F7FC
+  BorderColor #496585
+  FontColor #182D44
+}
+skinparam ArrowColor #53677B
+top to bottom direction
+
+state "Резерв проверяется\nPENDING" as PENDING
+state "Резерв подтверждён\nACTIVE" as ACTIVE
+state "Резерв освобождается\nRELEASING" as RELEASING
+state "Остаток резерва снят\nRELEASED" as RELEASED
+state "Весь резерв исполнен\nотгрузками\nCONSUMED" as CONSUMED
+state "Требует разбора\nNEEDS_REVIEW" as NEEDS_REVIEW
+
+[*] --> PENDING
+PENDING --> ACTIVE : R01 · Документ и наличие проверены
+PENDING --> RELEASING : R02 · Отмена до подтверждения
+PENDING --> RELEASED : R03 · Резерв не возник
+ACTIVE --> ACTIVE : R04 · Частичная отгрузка
+ACTIVE --> CONSUMED : R05 · Отгружен весь резерв
+ACTIVE --> RELEASING : R06 · Отмена / срок оплаты
+RELEASING --> RELEASED : R07 · Снятие подтверждено
+RELEASING --> CONSUMED : R08 · Всё уже отгружено
+ACTIVE --> NEEDS_REVIEW : R09 · Внешний конфликт
+PENDING --> NEEDS_REVIEW : R10 · Несовпадение документа
+NEEDS_REVIEW --> ACTIVE : R11 · Конфликт разрешён
+NEEDS_REVIEW --> RELEASING : R12 · Согласована отмена
+RELEASED --> [*]
+CONSUMED --> [*]
+
+legend bottom
+Локальная таблица — проекция reserve customerorder.
+Самостоятельной числовой брони магазина нет.
+UNKNOWN хранится во внешней операции; gate не снимается по TTL.
+endlegend
+@enduml

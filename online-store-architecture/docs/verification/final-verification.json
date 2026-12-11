@@ -1,0 +1,196 @@
+{
+  "scope": "Static artifact validation; no shop runtime or real account calls",
+  "bpmn_files": {
+    "bpmn-all.bpmn": {
+      "xsd": "valid",
+      "processes": 10,
+      "nodes": 196,
+      "sequence_flows": 200,
+      "message_flows": 32
+    },
+    "cancellation.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 41,
+      "sequence_flows": 50,
+      "message_flows": 8
+    },
+    "catalog-sync.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 36,
+      "sequence_flows": 42,
+      "message_flows": 6
+    },
+    "checkout.bpmn": {
+      "xsd": "valid",
+      "processes": 4,
+      "nodes": 73,
+      "sequence_flows": 74,
+      "message_flows": 13
+    },
+    "external-operation.bpmn": {
+      "xsd": "valid",
+      "processes": 1,
+      "nodes": 19,
+      "sequence_flows": 24,
+      "message_flows": 4
+    },
+    "payment.bpmn": {
+      "xsd": "valid",
+      "processes": 3,
+      "nodes": 64,
+      "sequence_flows": 71,
+      "message_flows": 12
+    },
+    "quote-validation.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 30,
+      "sequence_flows": 35,
+      "message_flows": 6
+    },
+    "reservation.bpmn": {
+      "xsd": "valid",
+      "processes": 3,
+      "nodes": 50,
+      "sequence_flows": 54,
+      "message_flows": 9
+    },
+    "return.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 42,
+      "sequence_flows": 47,
+      "message_flows": 8
+    },
+    "shipment.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 40,
+      "sequence_flows": 44,
+      "message_flows": 7
+    },
+    "stock-sync.bpmn": {
+      "xsd": "valid",
+      "processes": 2,
+      "nodes": 36,
+      "sequence_flows": 42,
+      "message_flows": 6
+    }
+  },
+  "drawio_models": {
+    "external-operation": {
+      "nodes": 19,
+      "flows": 24,
+      "png_size": [
+        1184,
+        1103
+      ]
+    },
+    "quote-validation": {
+      "nodes": 11,
+      "flows": 11,
+      "png_size": [
+        1184,
+        863
+      ]
+    },
+    "catalog-sync": {
+      "nodes": 17,
+      "flows": 18,
+      "png_size": [
+        1184,
+        983
+      ]
+    },
+    "stock-sync": {
+      "nodes": 17,
+      "flows": 18,
+      "png_size": [
+        1184,
+        983
+      ]
+    },
+    "checkout": {
+      "nodes": 23,
+      "flows": 20,
+      "png_size": [
+        1184,
+        1103
+      ]
+    },
+    "reservation": {
+      "nodes": 20,
+      "flows": 19,
+      "png_size": [
+        1184,
+        1103
+      ]
+    },
+    "payment": {
+      "nodes": 23,
+      "flows": 21,
+      "png_size": [
+        1184,
+        1103
+      ]
+    },
+    "shipment": {
+      "nodes": 21,
+      "flows": 20,
+      "png_size": [
+        1184,
+        1103
+      ]
+    },
+    "cancellation": {
+      "nodes": 22,
+      "flows": 26,
+      "png_size": [
+        1184,
+        983
+      ]
+    },
+    "return": {
+      "nodes": 23,
+      "flows": 23,
+      "png_size": [
+        1184,
+        1103
+      ]
+    }
+  },
+  "checks": [
+    "BPMN XSD",
+    "Unique IDs and DI coverage",
+    "Calls resolve to defined processes with none start",
+    "Incoming/outgoing and conditions",
+    "Reachability and paths to end",
+    "Messages between distinct participants",
+    "draw.io graph equals specification",
+    "No overlap of ordinary flow nodes",
+    "Connectors do not cross unrelated activity rectangles",
+    "PNG/SVG exports present",
+    "Written FR/NFR/AC coverage",
+    "Python syntax",
+    "Saved API budget matches recomputation"
+  ],
+  "connector_geometry": {
+    "orthogonal_segments": 898,
+    "unrelated_activity_crossings": 0
+  },
+  "test_specification": {
+    "cases": 59,
+    "FR": 30,
+    "NFR": 20,
+    "AC": 32,
+    "all_have_written_coverage": true
+  },
+  "markdown_file_links": {
+    "checked": 986,
+    "missing": [],
+    "anchors_checked": false
+  },
+  "defense_notes": 36
+}

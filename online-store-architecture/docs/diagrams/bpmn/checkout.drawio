@@ -1,0 +1,322 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="29.0.0" agent="Task9 BPMN 2.0">
+  <diagram id="checkout" name="BP-03. Оформление заказа">
+    <mxGraphModel dx="1280" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1280" pageHeight="1050" math="0" shadow="0" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="checkout_title" value="BP-03. Оформление заказа" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#172c42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_Pool_shop" value="Магазин · API, фоновые операции и сотрудники" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#405367;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="980" height="785" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_Pool_buyer" value="Покупатель" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="980" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_Pool_ms" value="МойСклад" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="180" width="140" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_start" value="Запрос расчёта" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=standard;symbol=message;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="110" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_key" value="Проверить доступ, ключ и корзину" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=businessRule;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="240" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_repeat" value="Повтор принятой команды?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="460" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_old" value="Вернуть прежнюю operation" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=send;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="600" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_oldend" value="Исходный результат" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="830" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_quote" value="Проверить цену и наличие" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="420" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_offer" value="Показать READY quote" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=send;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="600" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_accept" value="Получить quoteId покупателя" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=receive;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="780" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_expiry" value="5 минут" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="788" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_expired" value="Quote истёк; заказа нет" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="830" y="290" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_verify" value="Проверить версию и однократность" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=businessRule;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="600" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_valid" value="Quote ещё действителен?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="460" y="285" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_save" value="Commit заказа, снимков, outbox" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="420" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_reserve" value="Создать и проверить резерв" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="600" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_openpay" value="Открыть оплату" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=send;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="780" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_ok" value="RESERVED / UNPAID" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="830" y="530" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_reject" value="Сохранить отказ; корзину оставить" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="240" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_bad" value="Нужен новый расчёт" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="110" y="290" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_quote_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="537" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_reserve_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="717" y="452" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_sla" value="Ожидание &gt;5 мин" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundNonint;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="608" y="452" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_sla_incident" value="Записать инцидент" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="420" y="640" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_sla_end" value="Инцидент учтён" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="checkout_Pool_shop">
+          <mxGeometry x="650" y="650" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_Flow_1" source="checkout_start" target="checkout_key" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160.0" y="70.0" />
+              <mxPoint x="160.0" y="80.0" />
+              <mxPoint x="220.0" y="80.0" />
+              <mxPoint x="220.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_2" source="checkout_key" target="checkout_repeat" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="75.0" />
+              <mxPoint x="400.0" y="70.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_3" source="checkout_repeat" target="checkout_old" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="520.0" y="70.0" />
+              <mxPoint x="520.0" y="80.0" />
+              <mxPoint x="580.0" y="80.0" />
+              <mxPoint x="580.0" y="75.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_4" source="checkout_old" target="checkout_oldend" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="75.0" />
+              <mxPoint x="760.0" y="70.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_5" source="checkout_repeat" target="checkout_quote" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.29268292682926833" y="0">
+            <Array as="points">
+              <mxPoint x="440.0" y="70.0" />
+              <mxPoint x="440.0" y="90.0" />
+              <mxPoint x="400.0" y="90.0" />
+              <mxPoint x="400.0" y="195.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_6" source="checkout_quote" target="checkout_offer" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_7" source="checkout_offer" target="checkout_accept" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_8" source="checkout_accept" target="checkout_verify" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="195.0" />
+              <mxPoint x="760.0" y="250.0" />
+              <mxPoint x="670.0" y="250.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_9" source="checkout_expiry" target="checkout_expired" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="230.0" />
+              <mxPoint x="770.0" y="150.0" />
+              <mxPoint x="930.0" y="150.0" />
+              <mxPoint x="930.0" y="280.0" />
+              <mxPoint x="850.0" y="280.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_10" source="checkout_verify" target="checkout_valid" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="315.0" />
+              <mxPoint x="580.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_11" source="checkout_valid" target="checkout_save" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.06976744186046502" y="0">
+            <Array as="points">
+              <mxPoint x="410.0" y="310.0" />
+              <mxPoint x="410.0" y="440.0" />
+              <mxPoint x="400.0" y="440.0" />
+              <mxPoint x="400.0" y="435.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_12" source="checkout_valid" target="checkout_reject" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.05263157894736836" y="0">
+            <Array as="points">
+              <mxPoint x="440.0" y="310.0" />
+              <mxPoint x="440.0" y="320.0" />
+              <mxPoint x="400.0" y="320.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_13" source="checkout_save" target="checkout_reserve" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_14" source="checkout_reserve" target="checkout_openpay" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="435.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_15" source="checkout_openpay" target="checkout_ok" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_16" source="checkout_reject" target="checkout_bad" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="315.0" />
+              <mxPoint x="220.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_17" source="checkout_quote_error" target="checkout_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.0" y="230.0" />
+              <mxPoint x="590.0" y="280.0" />
+              <mxPoint x="520.0" y="280.0" />
+              <mxPoint x="520.0" y="270.0" />
+              <mxPoint x="400.0" y="270.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_18" source="checkout_reserve_error" target="checkout_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="470.0" />
+              <mxPoint x="770.0" y="380.0" />
+              <mxPoint x="400.0" y="380.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_19" source="checkout_sla" target="checkout_sla_incident" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.0" y="470.0" />
+              <mxPoint x="590.0" y="490.0" />
+              <mxPoint x="490.0" y="490.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_Flow_20" source="checkout_sla_incident" target="checkout_sla_end" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="checkout_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="675.0" />
+              <mxPoint x="580.0" y="670.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_1" source="checkout_Pool_buyer" target="checkout_start" value="" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0.1326530612244898;exitY=1;entryX=0.5;entryY=0;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_1_label" value="Запрос" style="text;html=1;whiteSpace=wrap;align=center;fontSize=12;fontColor=#405367;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="95" y="143" width="145" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_2" source="checkout_offer" target="checkout_Pool_buyer" value="" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0.6836734693877551;entryY=1;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="355.0" />
+              <mxPoint x="620" y="160" />
+              <mxPoint x="710" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_2_label" value="Quote / новая цена" style="text;html=1;whiteSpace=wrap;align=center;fontSize=12;fontColor=#405367;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="585" y="143" width="145" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_3" source="checkout_Pool_buyer" target="checkout_accept" value="" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0.8673469387755102;exitY=1;entryX=1;entryY=0.5;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890.0" y="160" />
+              <mxPoint x="980" y="160" />
+              <mxPoint x="980" y="355.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_3_label" value="POST orders с quoteId" style="text;html=1;whiteSpace=wrap;align=center;fontSize=12;fontColor=#405367;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="765" y="143" width="145" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_MessageFlow_4" source="checkout_reserve" target="checkout_Pool_ms" value="customerorder / reserve" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=138;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.5350877192982457" y="0">
+            <Array as="points">
+              <mxPoint x="800" y="595.0" />
+              <mxPoint x="800" y="550" />
+              <mxPoint x="1060" y="550" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="77.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="checkout_legend" value="BPMN 2.0 · сплошная стрелка — sequence flow внутри пула; пунктир — message flow между участниками.&#10;Толстая рамка и + — вызов подпроцесса; событие на границе — обработчик ошибки / таймера." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_note_bracket" value="" style="shape=mxgraph.flowchart.annotation_2;html=1;strokeColor=#8a96a5;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1035" width="22" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="checkout_note" value="Жизненный цикл quote и отдельной команды POST /orders. 202 после долговечного приёма; quote READY действует 5 мин. Snapshot RUB неизменяем. Оплата открывается только после проверенного резерва." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="72" y="1035" width="1125" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

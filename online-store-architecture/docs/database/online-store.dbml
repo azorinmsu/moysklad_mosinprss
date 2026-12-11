@@ -1,0 +1,568 @@
+Project online_store {
+  database_type: 'PostgreSQL'
+  Note: 'Task9. 18 таблиц. Один аккаунт и организация; RUB. Деньги — BigDecimal, JSON — десятичные строки. SQL: create-schema.sql.'
+}
+
+Enum order_status {
+  PENDING_RESERVATION
+  RESERVED
+  PICKING
+  PARTIALLY_SHIPPED
+  SHIPPED
+  COMPLETED
+  CANCELLING
+  CANCELLED
+  PARTIALLY_CANCELLED
+  FAILED
+}
+
+Enum payment_status {
+  UNPAID
+  PAYMENT_PENDING
+  PAYMENT_UNKNOWN
+  PAID
+  REFUND_PENDING
+  REFUND_UNKNOWN
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+Enum reservation_status {
+  PENDING
+  ACTIVE
+  RELEASING
+  RELEASED
+  CONSUMED
+  NEEDS_REVIEW
+}
+
+Enum shipment_status {
+  PREPARING
+  PENDING_CONFIRMATION
+  UNKNOWN
+  CONFIRMED
+  HANDED_OVER
+  REJECTED
+  NEEDS_REVIEW
+}
+
+Enum return_status {
+  REQUESTED
+  APPROVED
+  RECEIVING
+  STOCK_CONFIRMED
+  REFUNDING
+  COMPLETED
+  REJECTED
+  NEEDS_REVIEW
+}
+
+Enum operation_state {
+  NEW
+  IN_PROGRESS
+  UNKNOWN
+  CONFIRMED
+  REJECTED
+  NEEDS_REVIEW
+}
+
+Enum user_role {
+  CUSTOMER
+  ADMIN
+}
+
+Enum product_kind {
+  PRODUCT
+  VARIANT
+}
+
+Enum provider_kind {
+  LOCAL
+  MOYSKLAD
+  PAYMENT
+}
+
+Enum stock_quality {
+  FRESH
+  STALE
+  RECALCULATING
+  UNKNOWN
+}
+
+Table users {
+  Note: 'Пользователь и профиль. Сессии сохраняются внутри auth_data: только хеши случайных токенов, сроки, scope и reauthenticatedAt; сырых токенов нет.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  email varchar(254) [unique]
+  password_hash text
+  name varchar(200)
+  phone varchar(32)
+  role user_role [not null, default: 'CUSTOMER']
+  moysklad_counterparty_id uuid [unique]
+  cart_version bigint [not null, default: 0]
+  auth_data jsonb [not null, default: `'{}'::jsonb`]
+  disabled_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  checks {
+    `email IS NULL OR (email = lower(btrim(email)) AND length(email) > 0)` [name: 'ck_users_1']
+    `jsonb_typeof(auth_data) = 'object'` [name: 'ck_users_2']
+    `cart_version >= 0` [name: 'ck_users_3']
+  }
+}
+
+Table categories {
+  Note: 'Локальная проекция productfolder. Архивирование не удаляет ссылки из истории.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  moysklad_id uuid [not null, unique]
+  parent_id uuid
+  name varchar(255) [not null]
+  archived boolean [not null, default: false]
+  indexes {
+    (parent_id)
+  }
+  checks {
+    `parent_id IS NULL OR parent_id <> id` [name: 'ck_categories_1']
+  }
+}
+
+Table products {
+  Note: 'PRODUCT и VARIANT в одной таблице; родитель с вариантами не продаётся. Один настроенный тип цены, RUB. images содержит ключи локальных копий.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  moysklad_id uuid [not null]
+  kind product_kind [not null]
+  parent_product_id uuid
+  category_id uuid
+  name varchar(255) [not null]
+  article varchar(255)
+  description text
+  characteristics jsonb [not null, default: `'{}'::jsonb`]
+  images jsonb [not null, default: `'[]'::jsonb`]
+  unit_code varchar(32) [not null]
+  allows_fractional boolean [not null, default: false]
+  sellable boolean [not null, default: true]
+  archived boolean [not null, default: false]
+  unit_price numeric(19,6) [note: 'Рубли; Java BigDecimal']
+  tax_data jsonb [not null, default: `'{}'::jsonb`]
+  price_observed_at timestamptz
+  observed_at timestamptz
+  external_deleted_at timestamptz
+  indexes {
+    (kind, moysklad_id) [unique]
+    (category_id, archived, name)
+    (parent_product_id)
+    (article)
+  }
+  checks {
+    `(kind = 'PRODUCT' AND parent_product_id IS NULL) OR (kind = 'VARIANT' AND parent_product_id IS NOT NULL)` [name: 'ck_products_1']
+    `parent_product_id IS NULL OR parent_product_id <> id` [name: 'ck_products_2']
+    `unit_price >= 0 AND unit_price <> 'NaN'::numeric` [name: 'ck_products_3']
+    `jsonb_typeof(images) = 'array'` [name: 'ck_products_4']
+    `jsonb_typeof(characteristics) = 'object'` [name: 'ck_products_5']
+  }
+}
+
+Table warehouses {
+  Note: 'Пять складов; весь заказ получает один склад, выбранный по priority и внешнему UUID.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  moysklad_id uuid [not null, unique]
+  name varchar(255) [not null]
+  priority integer [not null]
+  archived boolean [not null, default: false]
+}
+
+Table stock {
+  Note: 'Проекция отчёта, не второй складской учёт. NULL означает неизвестность. gate_operation_id — долговечный владелец незавершённого обмена без числовой брони.'
+  product_id uuid [not null]
+  warehouse_id uuid [not null]
+  stock_quantity numeric(18,6)
+  reserve_quantity numeric(18,6)
+  in_transit_quantity numeric(18,6)
+  free_stock numeric(18,6)
+  quality stock_quality [not null, default: 'UNKNOWN']
+  observed_at timestamptz
+  gate_operation_id uuid
+  indexes {
+    (product_id, warehouse_id) [pk]
+    (gate_operation_id)
+  }
+  checks {
+    `stock_quantity <> 'NaN'::numeric` [name: 'ck_stock_1']
+    `reserve_quantity <> 'NaN'::numeric` [name: 'ck_stock_2']
+    `in_transit_quantity <> 'NaN'::numeric` [name: 'ck_stock_3']
+    `free_stock <> 'NaN'::numeric` [name: 'ck_stock_4']
+  }
+}
+
+Table cart_items {
+  Note: 'Корзина представлена строками. Повтор добавления увеличивает количество, но повтор одного Idempotency-Key не увеличивает его снова.'
+  user_id uuid [not null]
+  product_id uuid [not null]
+  quantity numeric(18,6) [not null]
+  shown_unit_price numeric(19,6) [note: 'Рубли; Java BigDecimal']
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (user_id, product_id) [pk]
+  }
+  checks {
+    `quantity > 0 AND quantity <> 'NaN'::numeric` [name: 'ck_cart_items_1']
+    `shown_unit_price >= 0 AND shown_unit_price <> 'NaN'::numeric` [name: 'ck_cart_items_2']
+  }
+}
+
+Table orders {
+  Note: 'Независимые состояния исполнения, денег и резерва. Возврат не стирает исходную передачу. customer_snapshot хранит условия принятой покупки.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  number bigint [not null, unique, increment]
+  user_id uuid [not null]
+  warehouse_id uuid [not null]
+  moysklad_order_id uuid [unique]
+  counterparty_id_snapshot uuid
+  status order_status [not null, default: 'PENDING_RESERVATION']
+  payment_status payment_status [not null, default: 'UNPAID']
+  reservation_status reservation_status [not null, default: 'PENDING']
+  total numeric(19,2) [not null, note: 'Рубли; Java BigDecimal']
+  customer_snapshot jsonb [not null]
+  payment_due_at timestamptz
+  commands_blocked boolean [not null, default: false]
+  legal_hold boolean [not null, default: false]
+  version bigint [not null, default: 0]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (user_id, created_at)
+    (status, updated_at)
+  }
+  checks {
+    `total >= 0 AND total <> 'NaN'::numeric` [name: 'ck_orders_1']
+    `version >= 0` [name: 'ck_orders_2']
+    `jsonb_typeof(customer_snapshot) = 'object'` [name: 'ck_orders_3']
+  }
+}
+
+Table order_items {
+  Note: 'Неизменяемые снимки. line_total = round(quantity * unit_price, 2). Счётчики — подтверждённые факты учёта и передачи, а не локальные физические движения.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  product_id uuid [not null]
+  name_snapshot varchar(255) [not null]
+  characteristics_snapshot jsonb [not null, default: `'{}'::jsonb`]
+  unit_snapshot varchar(32) [not null]
+  tax_snapshot jsonb [not null, default: `'{}'::jsonb`]
+  unit_price numeric(19,6) [not null, note: 'Рубли; Java BigDecimal']
+  quantity numeric(18,6) [not null]
+  line_total numeric(19,2) [not null, note: 'Рубли; Java BigDecimal']
+  reserved_quantity numeric(18,6) [not null, default: 0]
+  cancelled_quantity numeric(18,6) [not null, default: 0]
+  shipped_quantity numeric(18,6) [not null, default: 0]
+  handed_over_quantity numeric(18,6) [not null, default: 0]
+  returned_quantity numeric(18,6) [not null, default: 0]
+  indexes {
+    (order_id)
+    (id, order_id) [unique]
+  }
+  checks {
+    `quantity > 0 AND quantity <> 'NaN'::numeric` [name: 'ck_order_items_1']
+    `unit_price >= 0 AND unit_price <> 'NaN'::numeric` [name: 'ck_order_items_2']
+    `line_total >= 0 AND line_total <> 'NaN'::numeric` [name: 'ck_order_items_3']
+    `line_total = round(quantity * unit_price, 2)` [name: 'ck_order_items_4']
+    `reserved_quantity >= 0 AND reserved_quantity <> 'NaN'::numeric` [name: 'ck_order_items_5']
+    `cancelled_quantity >= 0 AND cancelled_quantity <> 'NaN'::numeric` [name: 'ck_order_items_6']
+    `shipped_quantity >= 0 AND shipped_quantity <> 'NaN'::numeric` [name: 'ck_order_items_7']
+    `handed_over_quantity >= 0 AND handed_over_quantity <> 'NaN'::numeric` [name: 'ck_order_items_8']
+    `returned_quantity >= 0 AND returned_quantity <> 'NaN'::numeric` [name: 'ck_order_items_9']
+    `cancelled_quantity + shipped_quantity <= quantity` [name: 'ck_order_items_10']
+    `handed_over_quantity <= shipped_quantity` [name: 'ck_order_items_11']
+    `returned_quantity <= handed_over_quantity` [name: 'ck_order_items_12']
+  }
+}
+
+Table order_history {
+  Note: 'Append-only история состояний и административных решений. Одной версии заказа соответствует одна запись.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  actor_user_id uuid
+  operation_id uuid
+  event_type varchar(64) [not null]
+  order_version bigint [not null]
+  details jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (order_id, order_version) [unique]
+  }
+  checks {
+    `order_version >= 0` [name: 'ck_order_history_1']
+  }
+}
+
+Table payments {
+  Note: 'Одна попытка полной оплаты; деньги и paymentin подтверждаются отдельно. Активную/успешную попытку ограничивают частичные UNIQUE-индексы SQL.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  operation_id uuid [not null, unique]
+  provider_payment_id varchar(200) [unique]
+  amount numeric(19,2) [not null, note: 'Рубли; Java BigDecimal']
+  confirmed_at timestamptz
+  rejected_at timestamptz
+  moysklad_paymentin_id uuid [unique]
+  paymentin_operation_id uuid [unique]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (order_id)
+    (id, order_id) [unique]
+  }
+  checks {
+    `amount > 0 AND amount <> 'NaN'::numeric` [name: 'ck_payments_1']
+    `confirmed_at IS NULL OR rejected_at IS NULL` [name: 'ck_payments_2']
+  }
+}
+
+Table shipments {
+  Note: 'Одна частичная или полная отгрузка с исходного склада заказа; demand и HANDED_OVER — отдельные факты.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  operation_id uuid [not null, unique]
+  moysklad_demand_id uuid [unique]
+  status shipment_status [not null, default: 'PREPARING']
+  confirmed_at timestamptz
+  handed_over_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (order_id)
+    (id, order_id) [unique]
+  }
+  checks {
+    `handed_over_at IS NULL OR confirmed_at IS NOT NULL` [name: 'ck_shipments_1']
+    `status <> 'HANDED_OVER' OR handed_over_at IS NOT NULL` [name: 'ck_shipments_2']
+  }
+}
+
+Table shipment_items {
+  Note: 'order_id позволяет составными FK проверить принадлежность строк одному заказу.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  shipment_id uuid [not null]
+  order_id uuid [not null]
+  order_item_id uuid [not null]
+  quantity numeric(18,6) [not null]
+  indexes {
+    (shipment_id, order_item_id) [unique]
+    (id, shipment_id, order_id) [unique]
+  }
+  checks {
+    `quantity > 0 AND quantity <> 'NaN'::numeric` [name: 'ck_shipment_items_1']
+  }
+}
+
+Table return_requests {
+  Note: 'Одна заявка по одной исходной переданной shipment/demand. Завершение требует товара, денег и учётного отражения.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  shipment_id uuid [not null]
+  order_id uuid [not null]
+  requested_by uuid [not null]
+  operation_id uuid [unique]
+  moysklad_salesreturn_id uuid [unique]
+  status return_status [not null, default: 'REQUESTED']
+  reason text
+  created_at timestamptz [not null, default: `now()`]
+  completed_at timestamptz
+  indexes {
+    (shipment_id)
+    (id, shipment_id, order_id) [unique]
+  }
+  checks {
+    `status <> 'COMPLETED' OR completed_at IS NOT NULL` [name: 'ck_return_requests_1']
+  }
+}
+
+Table return_items {
+  Note: 'Привязка к конкретной строке исходной отгрузки; одобренные незавершённые количества входят в лимит.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  return_request_id uuid [not null]
+  shipment_id uuid [not null]
+  order_id uuid [not null]
+  shipment_item_id uuid [not null]
+  requested_quantity numeric(18,6) [not null]
+  approved_quantity numeric(18,6) [not null, default: 0]
+  received_quantity numeric(18,6) [not null, default: 0]
+  compensation numeric(19,2) [not null, default: 0, note: 'Рубли; Java BigDecimal']
+  indexes {
+    (return_request_id, shipment_item_id) [unique]
+  }
+  checks {
+    `requested_quantity > 0 AND requested_quantity <> 'NaN'::numeric` [name: 'ck_return_items_1']
+    `approved_quantity >= 0 AND approved_quantity <> 'NaN'::numeric` [name: 'ck_return_items_2']
+    `received_quantity >= 0 AND received_quantity <> 'NaN'::numeric` [name: 'ck_return_items_3']
+    `compensation >= 0 AND compensation <> 'NaN'::numeric` [name: 'ck_return_items_4']
+    `approved_quantity <= requested_quantity` [name: 'ck_return_items_5']
+    `received_quantity <= approved_quantity` [name: 'ck_return_items_6']
+  }
+}
+
+Table refunds {
+  Note: 'Денежное обязательство на исходную оплату. allocations = массив orderItemId, quantity, amount в рублях. Отказ/UNKNOWN не освобождает долг.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  payment_id uuid [not null]
+  order_id uuid [not null]
+  operation_id uuid [not null, unique]
+  return_request_id uuid
+  cancellation_operation_id uuid
+  provider_refund_id varchar(200) [unique]
+  amount numeric(19,2) [not null, note: 'Рубли; Java BigDecimal']
+  allocations jsonb [not null]
+  confirmed_at timestamptz
+  moysklad_paymentout_id uuid [unique]
+  paymentout_operation_id uuid [unique]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (payment_id)
+  }
+  checks {
+    `amount > 0 AND amount <> 'NaN'::numeric` [name: 'ck_refunds_1']
+    `(return_request_id IS NOT NULL AND cancellation_operation_id IS NULL) OR (return_request_id IS NULL AND cancellation_operation_id IS NOT NULL)` [name: 'ck_refunds_2']
+    `jsonb_typeof(allocations) = 'array' AND jsonb_array_length(allocations) > 0` [name: 'ck_refunds_3']
+  }
+}
+
+Table integration_operations {
+  Note: 'Команда, дедупликация, outbox и административное решение. Компенсация — дочерняя операция. payload/result без credentials. SYSTEM/анонимные команды имеют отдельный idempotency_scope.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  parent_operation_id uuid
+  order_id uuid
+  actor_user_id uuid
+  provider provider_kind [not null]
+  kind varchar(64) [not null]
+  state operation_state [not null, default: 'NEW']
+  idempotency_scope varchar(200) [not null]
+  idempotency_key varchar(200)
+  request_hash varchar(64) [not null]
+  sync_id uuid [unique]
+  external_id varchar(200)
+  payload jsonb
+  result jsonb
+  error_message text
+  attempts integer [not null, default: 0]
+  next_attempt_at timestamptz
+  lease_owner uuid
+  lease_until timestamptz
+  fencing_token bigint [not null, default: 0]
+  version bigint [not null, default: 0]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  indexes {
+    (idempotency_scope, kind, idempotency_key) [unique]
+    (state, next_attempt_at)
+    (order_id)
+    (parent_operation_id)
+  }
+  checks {
+    `attempts >= 0 AND fencing_token >= 0 AND version >= 0` [name: 'ck_integration_operations_1']
+    `parent_operation_id IS NULL OR parent_operation_id <> id` [name: 'ck_integration_operations_2']
+    `request_hash ~ '^[0-9a-f]{64}$'` [name: 'ck_integration_operations_3']
+    `length(idempotency_scope) > 0` [name: 'ck_integration_operations_4']
+    `idempotency_key IS NULL OR length(idempotency_key) > 0` [name: 'ck_integration_operations_5']
+  }
+}
+
+Table webhook_messages {
+  Note: 'Вся пачка до 204; event_results хранит результат каждого события, payload_hash и request_id остаются после очистки raw.'
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  provider provider_kind [not null]
+  request_id varchar(200) [not null]
+  payload_hash varchar(64) [not null]
+  payload jsonb
+  event_results jsonb [not null, default: `'{}'::jsonb`]
+  state operation_state [not null, default: 'NEW']
+  attempts integer [not null, default: 0]
+  next_attempt_at timestamptz
+  lease_owner uuid
+  lease_until timestamptz
+  fencing_token bigint [not null, default: 0]
+  received_at timestamptz [not null, default: `now()`]
+  processed_at timestamptz
+  indexes {
+    (provider, request_id) [unique]
+    (state, next_attempt_at)
+  }
+  checks {
+    `attempts >= 0 AND fencing_token >= 0` [name: 'ck_webhook_messages_1']
+    `payload_hash ~ '^[0-9a-f]{64}$'` [name: 'ck_webhook_messages_2']
+    `jsonb_typeof(event_results) = 'object'` [name: 'ck_webhook_messages_3']
+    `provider <> 'LOCAL'` [name: 'ck_webhook_messages_4']
+  }
+}
+
+Table synchronization_state {
+  Note: 'Курсор/поколение потока каталога или остатков. Ошибка страницы не продвигает курсор.'
+  stream_key varchar(100) [pk, not null]
+  cursor jsonb
+  generation bigint [not null, default: 0]
+  last_increment_success_at timestamptz
+  last_full_success_at timestamptz
+  lease_owner uuid
+  lease_until timestamptz
+  last_error text
+  checks {
+    `generation >= 0` [name: 'ck_synchronization_state_1']
+  }
+}
+
+Ref: categories.parent_id >? categories.id [delete: restrict]
+Ref: products.parent_product_id >? products.id [delete: restrict]
+Ref: products.category_id >? categories.id [delete: restrict]
+Ref: stock.product_id > products.id [delete: restrict]
+Ref: stock.warehouse_id > warehouses.id [delete: restrict]
+Ref: stock.gate_operation_id >? integration_operations.id [delete: restrict]
+Ref: cart_items.user_id > users.id [delete: cascade]
+Ref: cart_items.product_id > products.id [delete: restrict]
+Ref: orders.user_id > users.id [delete: restrict]
+Ref: orders.warehouse_id > warehouses.id [delete: restrict]
+Ref: order_items.order_id > orders.id [delete: restrict]
+Ref: order_items.product_id > products.id [delete: restrict]
+Ref: order_history.order_id > orders.id [delete: restrict]
+Ref: order_history.actor_user_id >? users.id [delete: restrict]
+Ref: order_history.operation_id >? integration_operations.id [delete: restrict]
+Ref: payments.order_id > orders.id [delete: restrict]
+Ref: integration_operations.id -? payments.operation_id [delete: restrict]
+Ref: integration_operations.id ?-? payments.paymentin_operation_id [delete: restrict]
+Ref: shipments.order_id > orders.id [delete: restrict]
+Ref: integration_operations.id -? shipments.operation_id [delete: restrict]
+Ref: shipment_items.(shipment_id, order_id) > shipments.(id, order_id) [delete: restrict]
+Ref: shipment_items.(order_item_id, order_id) > order_items.(id, order_id) [delete: restrict]
+Ref: return_requests.(shipment_id, order_id) > shipments.(id, order_id) [delete: restrict]
+Ref: return_requests.requested_by > users.id [delete: restrict]
+Ref: integration_operations.id ?-? return_requests.operation_id [delete: restrict]
+Ref: return_items.(return_request_id, shipment_id, order_id) > return_requests.(id, shipment_id, order_id) [delete: restrict]
+Ref: return_items.(shipment_item_id, shipment_id, order_id) > shipment_items.(id, shipment_id, order_id) [delete: restrict]
+Ref: refunds.(payment_id, order_id) > payments.(id, order_id) [delete: restrict]
+Ref: refunds.return_request_id >? return_requests.id [delete: restrict]
+Ref: refunds.cancellation_operation_id >? integration_operations.id [delete: restrict]
+Ref: integration_operations.id -? refunds.operation_id [delete: restrict]
+Ref: integration_operations.id ?-? refunds.paymentout_operation_id [delete: restrict]
+Ref: integration_operations.parent_operation_id >? integration_operations.id [delete: restrict]
+Ref: integration_operations.order_id >? orders.id [delete: restrict]
+Ref: integration_operations.actor_user_id >? users.id [delete: restrict]
+
+TableGroup Catalog {
+  categories
+  products
+  warehouses
+  stock
+}
+
+TableGroup Sales {
+  users
+  cart_items
+  orders
+  order_items
+  order_history
+  payments
+  shipments
+  shipment_items
+  return_requests
+  return_items
+  refunds
+}
+
+TableGroup Integration {
+  integration_operations
+  webhook_messages
+  synchronization_state
+}

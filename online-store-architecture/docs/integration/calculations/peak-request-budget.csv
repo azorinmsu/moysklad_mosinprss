@@ -1,0 +1,14 @@
+flow,requests_per_minute,units_per_minute
+orders,78.000000,312.000000
+abandoned_quotes,22.000000,88.000000
+paid_cancellations,1.800000,7.200000
+returns,1.100000,4.400000
+catalog_increment,1.000000,4.000000
+stock_increment,1.000000,4.000000
+reference_refresh,0.600000,2.400000
+changed_documents,25.000000,100.000000
+known_document_checks,4.000000,16.000000
+images,10.000000,40.000000
+full_refresh_amortized,0.084783,0.339130
+retry_reserve,15.000000,60.000000
+TOTAL,159.584783,638.339130

@@ -1,42 +1,4851 @@
 openapi: 3.1.0
 info:
-  title: Online Store API
-  version: 0.0.0-draft
-  summary: Публичное API интернет-магазина. Заполняет студент.
-  description: |
-    Каркас спецификации. В сдаче здесь описаны операции витрины и администратора.
+  title: Task9 Online Store API
+  version: 1.0.0
+  summary: Контракт интернет-магазина на сокращённой модели из 18 таблиц.
+  description: 'Проектный контракт будущей реализации. Все пути ниже относительны /api. Денежные значения — строки
+    RUB (BigDecimal), итоги с 2 знаками, цена единицы до 6. Количества — десятичные строки до 6 знаков. Возврат
+    денег и физическое движение товара независимы. Каталог читается локально. Публичные модели не раскрывают Remap
+    meta/applicable/syncId/внешние id; исключение — сырой входной контракт отдельного webhook.
 
-    Модель говорит языком магазина. Объекты Remap API (`meta`, `applicable`,
-    `assortment`, `syncId`, `customerorder`) в схемы и примеры не переносятся.
-    Преобразование выполняет интеграционный слой.
 
-    Для каждой операции нужны: параметры, тела, коды ответов, единый формат ошибки,
-    правило авторизации, правило идемпотентности, пример запроса и ответа.
-    Группы, которые должны появиться: Authentication, Catalog, Product, Cart,
-    Order, Payment, Return, Administration, Webhook.
+    Браузерные изменения требуют X-CSRF-Token и допустимого Origin/Referer. Персональные ответы no-store; покупатель
+    работает только со своими объектами, чужие —404. ADMIN использует отдельную cookie. Критические компенсации/конфликты
+    требуют reauth не старше 5 минут.
+
+
+    Idempotency-Key уникален для субъекта и вида команды. То же тело возвращает прежний ресурс/операцию; изменённое
+    —409. Повтор ключа проверяется до If-Match; права —до ключа. После успешного завершения повтор асинхронной команды
+    также возвращает 202 с прежними id, актуальный исход читается через GET операции/ресурса. Ключи и минимальные
+    tombstone сохраняются на срок истории.
+
+
+    If-Match — версия корзины либо родительского заказа; 428 при отсутствии, 412 при устаревании. HTTP202 означает
+    долговечное локальное принятие, не успех внешней системы. Ответ содержит Location, Retry-After, operationId
+    и локальные resourceId/orderId. UNKNOWN и WAITING не равны отказу. Для quote, return и shipment ресурс может
+    появиться в следующей локальной транзакции; до появления GET ресурса даёт404, GET операции остаётся доступен.
+
+
+    Пароль, карта/CVV, внешние токены и сырые ошибки не сохраняются в payload и не попадают в ответы. Роль регистрации
+    только CUSTOMER; в security-design.md ранее BUYER — тот же субъект. В схеме SQL технические сессии хранятся
+    хешированными в users.auth_data, а анонимный CSRF-контекст — краткоживущей LOCAL-операцией, не дополнительной
+    бизнес-таблицей.'
 servers:
-  - url: https://shop.example.com/api
-    description: Учебный стенд, без боевых данных
+- url: https://shop.example.com/api
+  description: Учебный стенд, синтетические данные
 tags:
-  - name: Authentication
-    description: Регистрация и вход покупателя и администратора
-  - name: Catalog
-    description: Категории, поиск и выдача каталога из локальных данных
-  - name: Product
-    description: Карточка товара и модификации
-  - name: Cart
-    description: Корзина текущего покупателя
-  - name: Order
-    description: Оформление, история, статус, отмена
-  - name: Payment
-    description: Оплата через заглушку платёжной системы
-  - name: Return
-    description: Возврат товара и денег
-  - name: Administration
-    description: Операции администратора по заказам, отгрузке и возврату
-  - name: Webhook
-    description: Входящие уведомления внешних систем
-paths: {}
+- name: Authentication
+- name: Catalog
+- name: Product
+- name: Cart
+- name: Order
+- name: Payment
+- name: Return
+- name: Administration
+- name: Webhook
+paths:
+  /auth/csrf:
+    get:
+      tags:
+      - Authentication
+      operationId: get_auth_csrf
+      summary: Получить CSRF-контекст
+      description: До входа выдаёт краткий анонимный контекст на 10 минут; после входа — токен текущей сессии. Токен
+        не даёт прав пользователя. Сырой токен не сохраняется в БД и логах. Область scope выбирает PREAUTH, CUSTOMER
+        или ADMIN; для последних требуется соответствующая действующая сессия.
+      x-fr-ids:
+      - FR-SECURITY-001
+      x-required-role: PUBLIC
+      security: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+              example:
+                token: synthetic-csrf-token
+                expiresAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+      parameters:
+      - name: scope
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PREAUTH
+          - CUSTOMER
+          - ADMIN
+          default: PREAUTH
+          example: PREAUTH
+        description: PREAUTH создаёт контекст до входа; CUSTOMER/ADMIN возвращают CSRF соответствующей действующей
+          cookie-сессии. При наличии обеих cookie область задаётся явно.
+  /auth/register:
+    post:
+      tags:
+      - Authentication
+      operationId: post_auth_register
+      summary: Зарегистрировать покупателя
+      description: Создаёт только CUSTOMER, без counterparty и автоматического входа; нормализованный email уникален.
+        Повтор регистрации существующего email даёт409. Пароль не входит в сохраняемый payload/хеш бизнес-команды.
+      x-fr-ids:
+      - FR-SECURITY-001
+      x-required-role: PUBLIC
+      security:
+      - CsrfToken: []
+      responses:
+        '201':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                email: buyer@example.invalid
+                name: Учебный покупатель
+                role: CUSTOMER
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Location:
+              $ref: '#/components/headers/Location'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: buyer@example.invalid
+              password: synthetic-long-password
+              name: Учебный покупатель
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      operationId: post_auth_login
+      summary: Войти как покупатель
+      description: Проверяет CSRF/Origin анонимного контекста и пароль; выдаёт CUSTOMER cookie, ротацию сессии и
+        CSRF. Неверный логин/пароль — одинаковый 401. Не создаёт admin-сессию.
+      x-fr-ids:
+      - FR-SECURITY-001
+      x-required-role: PUBLIC
+      security:
+      - CsrfToken: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResult'
+              example:
+                user:
+                  id: 10000000-0000-4000-8000-000000000001
+                  email: buyer@example.invalid
+                  name: Учебный покупатель
+                  role: CUSTOMER
+                csrfToken: synthetic-csrf-token
+                expiresAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '401':
+          $ref: '#/components/responses/Error401'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: buyer@example.invalid
+              password: synthetic-long-password
+  /auth/logout:
+    post:
+      tags:
+      - Authentication
+      operationId: post_auth_logout
+      summary: Выйти из покупательской сессии
+      description: Отзывает текущую сессию и удаляет cookie. Повтор после отзыва —401 без эффекта.
+      x-fr-ids:
+      - FR-SECURITY-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      responses:
+        '204':
+          description: Успешно.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /auth/me:
+    get:
+      tags:
+      - Authentication
+      operationId: get_auth_me
+      summary: Получить свой профиль
+      description: Получить свой профиль
+      x-fr-ids:
+      - FR-SECURITY-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                email: buyer@example.invalid
+                name: Учебный покупатель
+                role: CUSTOMER
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    patch:
+      tags:
+      - Authentication
+      operationId: patch_auth_me
+      summary: Изменить свой профиль
+      description: Меняет только name/phone; снимки старых заказов и реквизиты учёта автоматически не меняются.
+      x-fr-ids:
+      - FR-SECURITY-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                email: buyer@example.invalid
+                name: Учебный покупатель
+                role: CUSTOMER
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+            example:
+              name: Новое имя
+  /admin/auth/login:
+    post:
+      tags:
+      - Authentication
+      operationId: post_admin_auth_login
+      summary: Войти как администратор
+      description: Отдельная admin-cookie только для пользователя с ролью ADMIN; общая ошибка credentials —401,
+        обычная покупательская сессия административных прав не даёт.
+      x-fr-ids:
+      - FR-SECURITY-001
+      - FR-SECURITY-002
+      x-required-role: PUBLIC
+      security:
+      - CsrfToken: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResult'
+              example:
+                user:
+                  id: 10000000-0000-4000-8000-000000000001
+                  email: buyer@example.invalid
+                  name: Учебный покупатель
+                  role: CUSTOMER
+                csrfToken: synthetic-csrf-token
+                expiresAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '401':
+          $ref: '#/components/responses/Error401'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: buyer@example.invalid
+              password: synthetic-long-password
+  /admin/auth/logout:
+    post:
+      tags:
+      - Authentication
+      operationId: post_admin_auth_logout
+      summary: Выйти из административной сессии
+      description: Выйти из административной сессии
+      x-fr-ids:
+      - FR-SECURITY-002
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      responses:
+        '204':
+          description: Успешно.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Set-Cookie:
+              $ref: '#/components/headers/SetCookie'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+  /admin/auth/reauthenticate:
+    post:
+      tags:
+      - Authentication
+      operationId: post_admin_auth_reauthenticate
+      summary: Повторно подтвердить пароль
+      description: Подтверждение на 5 минут связано только с текущей admin-сессией; пароль не сохраняется в журнале
+        команды.
+      x-fr-ids:
+      - FR-SECURITY-002
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReauthResult'
+              example:
+                validUntil: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReauthRequest'
+            example:
+              password: synthetic-long-password
+  /categories:
+    get:
+      tags:
+      - Catalog
+      operationId: get_categories
+      summary: Получить категории
+      description: Получить категории
+      x-fr-ids:
+      - FR-CATALOG-001
+      x-required-role: PUBLIC
+      security: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+              example:
+                items: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /warehouses:
+    get:
+      tags:
+      - Catalog
+      operationId: get_warehouses
+      summary: Получить доступные склады
+      description: Получить доступные склады
+      x-fr-ids:
+      - FR-STOCK-001
+      x-required-role: PUBLIC
+      security: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WarehouseList'
+              example:
+                items: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /products:
+    get:
+      tags:
+      - Catalog
+      operationId: get_products
+      summary: Получить и найти товары
+      description: Каталог и фильтры из локальной БД, без HTTP к МойСклад на просмотр. Архивные позиции исключены;
+        parent карточка может быть несамостоятельной. Наличие фильтруется только по пригодным данным; UNKNOWN не
+        считается нулём.
+      x-fr-ids:
+      - FR-CATALOG-001
+      - FR-CATALOG-002
+      - FR-CATALOG-004
+      x-required-role: PUBLIC
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+          example: цемент
+        description: ''
+      - name: categoryId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: ''
+      - name: minPrice
+        in: query
+        schema:
+          $ref: '#/components/schemas/UnitPrice'
+        description: ''
+      - name: maxPrice
+        in: query
+        schema:
+          $ref: '#/components/schemas/UnitPrice'
+        description: ''
+      - name: warehouseId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: ''
+      - name: inStock
+        in: query
+        schema:
+          type: boolean
+          example: true
+        description: ''
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - name
+          - price_asc
+          - price_desc
+          example: name
+        description: ''
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+              example:
+                items: []
+                nextCursor: null
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /products/{productId}:
+    get:
+      tags:
+      - Product
+      operationId: get_products_productId
+      summary: Получить карточку и модификации
+      description: Читает локальную карточку и варианты. Непродаваемая/архивная карточка может быть показана по
+        прямой ссылке с запретом покупки; внешние UUID не раскрываются.
+      x-fr-ids:
+      - FR-CATALOG-003
+      - FR-CATALOG-004
+      x-required-role: PUBLIC
+      security: []
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetails'
+              example:
+                product:
+                  id: 10000000-0000-4000-8000-000000000001
+                  parentProductId: null
+                  kind: PRODUCT
+                  categoryId: null
+                  name: Товар учебный
+                  unit: шт
+                  allowsFractional: false
+                  sellable: true
+                  archived: false
+                  unitPrice: null
+                  currency: RUB
+                  characteristics: {}
+                  images: []
+                  observedAt: null
+                  priceObservedAt: null
+                variants: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /products/{productId}/availability:
+    get:
+      tags:
+      - Product
+      operationId: get_products_productId_availability
+      summary: Получить наличие по складам
+      description: Получить наличие по складам
+      x-fr-ids:
+      - FR-STOCK-001
+      x-required-role: PUBLIC
+      security: []
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+              example:
+                productId: 10000000-0000-4000-8000-000000000001
+                items: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /cart:
+    get:
+      tags:
+      - Cart
+      operationId: get_cart
+      summary: Получить свою корзину
+      description: Получить свою корзину
+      x-fr-ids:
+      - FR-CART-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                version: 3
+                items: []
+                estimatedTotal: null
+                currency: RUB
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    delete:
+      tags:
+      - Cart
+      operationId: delete_cart
+      summary: Очистить корзину
+      description: Очистить корзину
+      x-fr-ids:
+      - FR-CART-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                version: 3
+                items: []
+                estimatedTotal: null
+                currency: RUB
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+  /cart/items:
+    post:
+      tags:
+      - Cart
+      operationId: post_cart_items
+      summary: Добавить количество в корзину
+      description: Добавить количество в корзину
+      x-fr-ids:
+      - FR-CART-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                version: 3
+                items: []
+                estimatedTotal: null
+                currency: RUB
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartAddRequest'
+            example:
+              productId: 10000000-0000-4000-8000-000000000001
+              quantity: '2.000000'
+  /cart/items/{productId}:
+    patch:
+      tags:
+      - Cart
+      operationId: patch_cart_items_productId
+      summary: Установить количество позиции
+      description: Установить количество позиции
+      x-fr-ids:
+      - FR-CART-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                version: 3
+                items: []
+                estimatedTotal: null
+                currency: RUB
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuantityRequest'
+            example:
+              quantity: '2.000000'
+    delete:
+      tags:
+      - Cart
+      operationId: delete_cart_items_productId
+      summary: Удалить позицию корзины
+      description: Удалить позицию корзины
+      x-fr-ids:
+      - FR-CART-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                version: 3
+                items: []
+                estimatedTotal: null
+                currency: RUB
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+  /checkout/quotes:
+    post:
+      tags:
+      - Order
+      operationId: post_checkout_quotes
+      summary: Запросить актуальный расчёт
+      description: Фиксирует расчёт по версии корзины, цены/наличие проверяет в фоне; resourceId — quoteId. Готовый
+        расчёт действует 5 минут. Резерв и платёж не создаются.
+      x-fr-ids:
+      - FR-ORDER-001
+      - FR-ORDER-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+            example:
+              cartVersion: 3
+  /checkout/quotes/{quoteId}:
+    get:
+      tags:
+      - Order
+      operationId: get_checkout_quotes_quoteId
+      summary: Получить расчёт для подтверждения
+      description: Получить расчёт для подтверждения
+      x-fr-ids:
+      - FR-ORDER-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: quoteId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                status: PENDING
+                cartVersion: 3
+                items: []
+                warehouseId: null
+                total: null
+                currency: RUB
+                priceAcceptance: ACCEPTED
+                expiresAt: null
+                error: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders:
+    post:
+      tags:
+      - Order
+      operationId: post_orders
+      summary: Оформить заказ по принятому расчёту
+      description: If-Match — корзина. Проверяет READY quote, владельца/срок/версию; сохраняет один заказ, снимки,
+        ключ и шаги обмена. При новой цене до принятия —409 PRICE_CHANGED и новый расчёт. 202 означает локальное
+        принятие, не подтверждение резерва. Перед customerorder worker ещё проверяет условия; при изменении —FAILED
+        без оплаты и без документа по новой цене. Корзина очищается только после подтверждения резерва и только
+        если её версия не изменилась.
+      x-fr-ids:
+      - FR-ORDER-001
+      - FR-ORDER-002
+      - FR-ORDER-003
+      - FR-STOCK-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            example:
+              quoteId: 10000000-0000-4000-8000-000000000001
+              cartVersion: 3
+    get:
+      tags:
+      - Order
+      operationId: get_orders
+      summary: Получить свои заказы
+      description: Получить свои заказы
+      x-fr-ids:
+      - FR-ORDER-004
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/OrderStatus'
+        description: ''
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}:
+    get:
+      tags:
+      - Order
+      operationId: get_orders_orderId
+      summary: Получить состояние своего заказа
+      description: Получить состояние своего заказа
+      x-fr-ids:
+      - FR-ORDER-004
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                number: '1001'
+                version: 1
+                status: PENDING_RESERVATION
+                paymentStatus: UNPAID
+                reservationStatus: PENDING
+                warehouse:
+                  id: 10000000-0000-4000-8000-000000000001
+                  name: Склад 1
+                items:
+                - id: 10000000-0000-4000-8000-000000000001
+                  productId: 10000000-0000-4000-8000-000000000001
+                  name: Товар учебный
+                  unit: шт
+                  characteristics: {}
+                  unitPrice: '199.900000'
+                  quantity: '2.000000'
+                  lineTotal: '199.90'
+                  reservedQuantity: '2.000000'
+                  cancelledQuantity: '2.000000'
+                  shippedQuantity: '2.000000'
+                  handedOverQuantity: '2.000000'
+                  returnedQuantity: '2.000000'
+                total: '199.90'
+                currency: RUB
+                paymentDueAt: null
+                commandsBlocked: false
+                accountingPaymentConfirmed: false
+                returnSummary: NONE
+                allowedActions: []
+                createdAt: '2026-12-07T18:00:00Z'
+                updatedAt: '2026-12-07T18:00:00Z'
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}/history:
+    get:
+      tags:
+      - Order
+      operationId: get_orders_orderId_history
+      summary: Получить историю своего заказа
+      description: Получить историю своего заказа
+      x-fr-ids:
+      - FR-ORDER-004
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}/cancellations:
+    post:
+      tags:
+      - Order
+      operationId: post_orders_orderId_cancellations
+      summary: Отменить неисполненный остаток
+      description: Отменяется весь ещё неисполненный остаток. Количества незавершённых shipments сначала сверяются.
+        Снятие резерва и возврат оплаченной части — отдельные дочерние шаги. Уже отгруженное не отменяется.
+      x-fr-ids:
+      - FR-CANCEL-001
+      - FR-CANCEL-002
+      - FR-CANCEL-003
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+            example:
+              reason: Покупатель отменил остаток заказа
+  /orders/{orderId}/payments:
+    get:
+      tags:
+      - Payment
+      operationId: get_orders_orderId_payments
+      summary: Получить попытки оплаты
+      description: Получить попытки оплаты
+      x-fr-ids:
+      - FR-PAYMENT-001
+      - FR-PAYMENT-002
+      - FR-PAYMENT-003
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      tags:
+      - Payment
+      operationId: post_orders_orderId_payments
+      summary: Начать полную оплату заказа
+      description: Только ACTIVE резерв в срок 15 минут; UNKNOWN предыдущей оплаты, отмена и конфликт блокируют.
+        Сумма из снимка заказа. Сервер проверяет результат провайдера; browser redirect не подтверждает деньги.
+      x-fr-ids:
+      - FR-PAYMENT-001
+      - FR-PAYMENT-002
+      - FR-PAYMENT-003
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            example: {}
+  /payments/{paymentId}:
+    get:
+      tags:
+      - Payment
+      operationId: get_payments_paymentId
+      summary: Получить состояние оплаты
+      description: Получить состояние оплаты
+      x-fr-ids:
+      - FR-PAYMENT-002
+      - FR-PAYMENT-003
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                orderId: 10000000-0000-4000-8000-000000000001
+                amount: '199.90'
+                currency: RUB
+                status: PENDING
+                confirmedAt: null
+                accountingConfirmed: false
+                createdAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}/shipments:
+    get:
+      tags:
+      - Order
+      operationId: get_orders_orderId_shipments
+      summary: Получить отгрузки заказа
+      description: Получить отгрузки заказа
+      x-fr-ids:
+      - FR-SHIPMENT-001
+      - FR-ORDER-004
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}/returns:
+    get:
+      tags:
+      - Return
+      operationId: get_orders_orderId_returns
+      summary: Получить заявки возврата заказа
+      description: Получить заявки возврата заказа
+      x-fr-ids:
+      - FR-RETURN-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      tags:
+      - Return
+      operationId: post_orders_orderId_returns
+      summary: Подать заявку возврата
+      description: Исходная shipment принадлежит заказу и передана. Проверяются позиции и количества. Заявка не
+        создаёт товарный/денежный эффект до решения администратора.
+      x-fr-ids:
+      - FR-RETURN-001
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+            example:
+              shipmentId: 10000000-0000-4000-8000-000000000001
+              items:
+              - shipmentItemId: 10000000-0000-4000-8000-000000000001
+                quantity: '2.000000'
+              reason: Товар возвращается
+  /returns/{returnId}:
+    get:
+      tags:
+      - Return
+      operationId: get_returns_returnId
+      summary: Получить состояние заявки возврата
+      description: Получить состояние заявки возврата
+      x-fr-ids:
+      - FR-RETURN-001
+      - FR-RETURN-002
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Return'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                orderId: 10000000-0000-4000-8000-000000000001
+                shipmentId: 10000000-0000-4000-8000-000000000001
+                status: REQUESTED
+                items:
+                - id: 10000000-0000-4000-8000-000000000001
+                  shipmentItemId: 10000000-0000-4000-8000-000000000001
+                  requestedQuantity: '2.000000'
+                  approvedQuantity: '2.000000'
+                  receivedQuantity: '2.000000'
+                  compensation: '199.90'
+                reason: Товар возвращается
+                createdAt: '2026-12-07T18:00:00Z'
+                completedAt: null
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /orders/{orderId}/refunds:
+    get:
+      tags:
+      - Payment
+      operationId: get_orders_orderId_refunds
+      summary: Получить возвраты денег
+      description: Получить возвраты денег
+      x-fr-ids:
+      - FR-PAYMENT-004
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /operations/{operationId}:
+    get:
+      tags:
+      - Order
+      operationId: get_operations_operationId
+      summary: Получить результат своей команды
+      description: Только whitelisted бизнес-команды текущего субъекта/его заказа. Не выдаёт служебные auth, чужие
+        и внутренние дочерние операции; неизвестный/недоступный id —404.
+      x-fr-ids:
+      - FR-ORDER-003
+      - FR-INTEGRATION-002
+      - FR-INTEGRATION-003
+      x-required-role: CUSTOMER
+      security:
+      - CustomerSession: []
+      parameters:
+      - name: operationId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                kind: CHECKOUT
+                status: PENDING
+                orderId: null
+                resourceId: null
+                error: null
+                createdAt: '2026-12-07T18:00:00Z'
+                updatedAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/orders:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders
+      summary: Получить заказы для исполнения
+      description: Получить заказы для исполнения
+      x-fr-ids:
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/OrderStatus'
+        description: ''
+      - name: blocked
+        in: query
+        schema:
+          type: boolean
+          example: true
+        description: ''
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/orders/{orderId}:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders_orderId
+      summary: Получить заказ для администратора
+      description: Получить заказ для администратора
+      x-fr-ids:
+      - FR-ADMIN-001
+      - FR-ADMIN-002
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                number: '1001'
+                version: 1
+                status: PENDING_RESERVATION
+                paymentStatus: UNPAID
+                reservationStatus: PENDING
+                warehouse:
+                  id: 10000000-0000-4000-8000-000000000001
+                  name: Склад 1
+                items:
+                - id: 10000000-0000-4000-8000-000000000001
+                  productId: 10000000-0000-4000-8000-000000000001
+                  name: Товар учебный
+                  unit: шт
+                  characteristics: {}
+                  unitPrice: '199.900000'
+                  quantity: '2.000000'
+                  lineTotal: '199.90'
+                  reservedQuantity: '2.000000'
+                  cancelledQuantity: '2.000000'
+                  shippedQuantity: '2.000000'
+                  handedOverQuantity: '2.000000'
+                  returnedQuantity: '2.000000'
+                total: '199.90'
+                currency: RUB
+                paymentDueAt: null
+                commandsBlocked: false
+                accountingPaymentConfirmed: false
+                returnSummary: NONE
+                allowedActions: []
+                createdAt: '2026-12-07T18:00:00Z'
+                updatedAt: '2026-12-07T18:00:00Z'
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/orders/{orderId}/history:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders_orderId_history
+      summary: Получить историю решений по заказу
+      description: Получить историю решений по заказу
+      x-fr-ids:
+      - FR-ADMIN-001
+      - FR-ADMIN-002
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/orders/{orderId}/shipments:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders_orderId_shipments
+      summary: Получить отгрузки для администратора
+      description: Получить отгрузки для администратора
+      x-fr-ids:
+      - FR-SHIPMENT-001
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_orders_orderId_shipments
+      summary: Начать комплектацию и отгрузку
+      description: Требует PAID, подтверждённого paymentin, допустимого резерва и отсутствия конфликта/отмены. Сохраняет
+        закреплённые количества и shipment; после подтверждения demand передача остаётся отдельной командой.
+      x-fr-ids:
+      - FR-SHIPMENT-001
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentRequest'
+            example:
+              items:
+              - orderItemId: 10000000-0000-4000-8000-000000000001
+                quantity: '2.000000'
+  /admin/orders/{orderId}/payments:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders_orderId_payments
+      summary: Получить оплаты для администратора
+      description: Получить оплаты для администратора
+      x-fr-ids:
+      - FR-PAYMENT-003
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/orders/{orderId}/refunds:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_orders_orderId_refunds
+      summary: Получить компенсации для администратора
+      description: Получить компенсации для администратора
+      x-fr-ids:
+      - FR-PAYMENT-004
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_orders_orderId_refunds
+      summary: Создать согласованную денежную компенсацию
+      description: Для подтверждённого основания без уже созданного обязательства. Сумму считает сервер, общий лимит
+        включает UNKNOWN и незавершённые refunds. Сбой существующего refund исправляется восстановлением исходной
+        операции, не созданием второго долга. Требует подтверждения пароля администратора в последние 5 минут.
+      x-fr-ids:
+      - FR-PAYMENT-004
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      x-admin-reauthentication-seconds: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+            example:
+              paymentId: 10000000-0000-4000-8000-000000000001
+              items:
+              - orderItemId: 10000000-0000-4000-8000-000000000001
+                quantity: '2.000000'
+              reason: Согласованная компенсация
+              returnId: 10000000-0000-4000-8000-000000000001
+  /admin/shipments/{shipmentId}/handover:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_shipments_shipmentId_handover
+      summary: Подтвердить передачу товара
+      description: If-Match — родительский заказ. Однократный HANDED_OVER; повтор не разрешает вторую выдачу. COMPLETED
+        только при полном исполнении без конфликта.
+      x-fr-ids:
+      - FR-SHIPMENT-001
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: shipmentId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverRequest'
+            example: {}
+  /admin/orders/{orderId}/cancellations:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_orders_orderId_cancellations
+      summary: Отменить остаток заказа администратором
+      description: Отменить остаток заказа администратором Требует подтверждения пароля администратора в последние
+        5 минут.
+      x-fr-ids:
+      - FR-CANCEL-001
+      - FR-CANCEL-002
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      x-admin-reauthentication-seconds: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+            example:
+              reason: Покупатель отменил остаток заказа
+  /admin/returns:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_returns
+      summary: Получить заявки возврата
+      description: Получить заявки возврата
+      x-fr-ids:
+      - FR-RETURN-002
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/ReturnStatus'
+        description: ''
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnList'
+              example:
+                items: []
+                nextCursor: null
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/returns/{returnId}:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_returns_returnId
+      summary: Получить заявку для обработки
+      description: Получить заявку для обработки
+      x-fr-ids:
+      - FR-RETURN-002
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Return'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                orderId: 10000000-0000-4000-8000-000000000001
+                shipmentId: 10000000-0000-4000-8000-000000000001
+                status: REQUESTED
+                items:
+                - id: 10000000-0000-4000-8000-000000000001
+                  shipmentItemId: 10000000-0000-4000-8000-000000000001
+                  requestedQuantity: '2.000000'
+                  approvedQuantity: '2.000000'
+                  receivedQuantity: '2.000000'
+                  compensation: '199.90'
+                reason: Товар возвращается
+                createdAt: '2026-12-07T18:00:00Z'
+                completedAt: null
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/returns/{returnId}/decision:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_returns_returnId_decision
+      summary: Одобрить или отклонить возврат
+      description: If-Match — заказ. Одобрение закрепляет количество с учётом параллельных обязательств; принятого
+        товара ещё нет. Решение с причиной и автором фиксируется атомарно.
+      x-fr-ids:
+      - FR-RETURN-002
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnDecision'
+            example:
+              decision: APPROVE
+              reason: Решение администратора
+              items:
+              - shipmentItemId: 10000000-0000-4000-8000-000000000001
+                quantity: '1.000000'
+  /admin/returns/{returnId}/receipt:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_returns_returnId_receipt
+      summary: Подтвердить фактический приём возврата
+      description: If-Match — заказ. Сохраняет принятые количества, создаёт salesreturn, затем рассчитанное денежное
+        обязательство и paymentout. Успешный товарный/денежный шаг не стирается при сбое следующего. Требует подтверждения
+        пароля администратора в последние 5 минут.
+      x-fr-ids:
+      - FR-RETURN-002
+      - FR-PAYMENT-004
+      - FR-ADMIN-001
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: returnId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      x-admin-reauthentication-seconds: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnReceipt'
+            example:
+              items:
+              - shipmentItemId: 10000000-0000-4000-8000-000000000001
+                quantity: '2.000000'
+  /admin/orders/{orderId}/resolve-conflict:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_orders_orderId_resolve_conflict
+      summary: Зафиксировать решение учётного конфликта
+      description: Зафиксировать решение учётного конфликта Требует подтверждения пароля администратора в последние
+        5 минут.
+      x-fr-ids:
+      - FR-ADMIN-002
+      - FR-INTEGRATION-003
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      x-admin-reauthentication-seconds: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConflictResolution'
+            example:
+              decision: CONTINUE
+              reason: Внешний документ сверен, принято решение
+  /admin/orders/{orderId}/reconcile:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_orders_orderId_reconcile
+      summary: Запустить адресную сверку заказа
+      description: Запустить адресную сверку заказа
+      x-fr-ids:
+      - FR-ADMIN-002
+      - FR-INTEGRATION-003
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '412':
+          $ref: '#/components/responses/Error412'
+        '428':
+          $ref: '#/components/responses/Error428'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+            example:
+              reason: Покупатель отменил остаток заказа
+  /admin/operations/{operationId}:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_operations_operationId
+      summary: Получить безопасное состояние бизнес-операции
+      description: Не выдаёт payload/result с credentials, сырые внешние документы и auth-контексты. Причины конфликтов
+        доступны только в безопасном представлении.
+      x-fr-ids:
+      - FR-ADMIN-001
+      - FR-INTEGRATION-003
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      parameters:
+      - name: operationId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Локальный UUID.
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                kind: CHECKOUT
+                status: PENDING
+                orderId: null
+                resourceId: null
+                error: null
+                createdAt: '2026-12-07T18:00:00Z'
+                updatedAt: '2026-12-07T18:00:00Z'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/synchronization:
+    get:
+      tags:
+      - Administration
+      operationId: get_admin_synchronization
+      summary: Получить состояние синхронизации
+      description: Получить состояние синхронизации
+      x-fr-ids:
+      - FR-SYNC-001
+      - FR-SYNC-002
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+      responses:
+        '200':
+          description: Успешно.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStateList'
+              example:
+                items: []
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+  /admin/synchronization/runs:
+    post:
+      tags:
+      - Administration
+      operationId: post_admin_synchronization_runs
+      summary: Запустить синхронизацию или полную сверку
+      description: Не создаёт вторую активную работу того же stream:409 SYNC_ALREADY_RUNNING со ссылкой на неё.
+        После окна changedSince >24 ч требуется FULL.
+      x-fr-ids:
+      - FR-SYNC-001
+      - FR-SYNC-002
+      - FR-INTEGRATION-003
+      x-required-role: ADMIN
+      security:
+      - AdminSession: []
+        CsrfToken: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Команда долговечно принята; внешний результат ещё уточняется.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                operationId: 10000000-0000-4000-8000-000000000001
+                orderId: null
+                resourceId: null
+                status: PENDING
+                pollUrl: /api/admin/operations/10000000-0000-4000-8000-000000000001
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRunRequest'
+            example:
+              streamKey: catalog/product
+              mode: INCREMENTAL
+  /webhooks/moysklad/{endpointSecret}:
+    post:
+      tags:
+      - Webhook
+      operationId: post_webhooks_moysklad_endpointSecret
+      summary: Принять уведомление МойСклад
+      description: Без браузерной сессии/CSRF. Проверяет секрет пути, настроенный accountId, JSON и ссылки. Лимит
+        1 MiB/1000 событий. Пачка и её хеш сохраняются до 204; одинаковый requestId с иным телом —409. Обработка
+        и GET Remap — после ответа, ≤1500 мс. Подпись тела не выдумывается. Mock sender этой версии требует явного
+        replay requestId, см. security-design.md.
+      x-fr-ids:
+      - FR-INTEGRATION-001
+      - FR-SYNC-001
+      - FR-SYNC-002
+      - FR-ADMIN-002
+      x-required-role: SERVER
+      security: []
+      parameters:
+      - name: endpointSecret
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 32
+          maxLength: 128
+          example: SYNTHETIC_ENDPOINT_SECRET_32_BYTES_DEMO_ONLY
+        description: Секрет конечного пути. Реальное значение задаётся конфигурацией и маскируется proxy.
+      - name: requestId
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: Транспортный идентификатор пачки; повтор сохраняет прежний requestId.
+      responses:
+        '204':
+          description: Успешно.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '413':
+          $ref: '#/components/responses/Error413'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookPayload'
+            example:
+              events:
+              - accountId: 10000000-0000-4000-8000-000000000001
+                action: CREATE
+                meta:
+                  href: https://api.moysklad.ru/api/remap/1.2/entity/customerorder/30000000-0000-4000-8000-000000000001
+                  type: customerorder
 components:
-  securitySchemes: {}
-  schemas: {}
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      example: 10000000-0000-4000-8000-000000000001
+    Timestamp:
+      type: string
+      format: date-time
+      example: '2026-12-07T18:00:00Z'
+    Money:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,16})\.[0-9]{2}$
+      description: Рубли, строка с двумя знаками; BigDecimal, не IEEE-754 number.
+      example: '199.90'
+    UnitPrice:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,12})(\.[0-9]{1,6})?$
+      description: Рубли за единицу, до шести знаков после точки.
+      example: '199.900000'
+    Quantity:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$
+      description: Десятичная строка до шести знаков; для изменения/покупки строго >0, кроме явно разрешённого нуля
+        при решении возврата.
+      example: '2.000000'
+    PositiveQuantity:
+      allOf:
+      - $ref: '#/components/schemas/Quantity'
+      - not:
+          pattern: ^0(?:\.0{1,6})?$
+      example: '2.000000'
+    OrderStatus:
+      type: string
+      enum:
+      - PENDING_RESERVATION
+      - RESERVED
+      - PICKING
+      - PARTIALLY_SHIPPED
+      - SHIPPED
+      - COMPLETED
+      - CANCELLING
+      - CANCELLED
+      - PARTIALLY_CANCELLED
+      - FAILED
+      example: PENDING_RESERVATION
+    PaymentStatus:
+      type: string
+      enum:
+      - UNPAID
+      - PAYMENT_PENDING
+      - PAYMENT_UNKNOWN
+      - PAID
+      - REFUND_PENDING
+      - REFUND_UNKNOWN
+      - PARTIALLY_REFUNDED
+      - REFUNDED
+      example: UNPAID
+    ReservationStatus:
+      type: string
+      enum:
+      - PENDING
+      - ACTIVE
+      - RELEASING
+      - RELEASED
+      - CONSUMED
+      - NEEDS_REVIEW
+      example: PENDING
+    ShipmentStatus:
+      type: string
+      enum:
+      - PREPARING
+      - PENDING_CONFIRMATION
+      - UNKNOWN
+      - CONFIRMED
+      - HANDED_OVER
+      - REJECTED
+      - NEEDS_REVIEW
+      example: PREPARING
+    ReturnStatus:
+      type: string
+      enum:
+      - REQUESTED
+      - APPROVED
+      - RECEIVING
+      - STOCK_CONFIRMED
+      - REFUNDING
+      - COMPLETED
+      - REJECTED
+      - NEEDS_REVIEW
+      example: REQUESTED
+    OperationStatus:
+      type: string
+      enum:
+      - PENDING
+      - PROCESSING
+      - WAITING
+      - SUCCEEDED
+      - FAILED
+      - NEEDS_REVIEW
+      example: PENDING
+    PriceAcceptance:
+      type: string
+      enum:
+      - ACCEPTED
+      - RECONFIRMATION_REQUIRED
+      example: ACCEPTED
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          example: VERSION_CONFLICT
+        message:
+          type: string
+          example: Состояние изменилось. Обновите данные.
+        correlationId:
+          $ref: '#/components/schemas/Id'
+        details:
+          type: object
+          additionalProperties: true
+      required:
+      - code
+      - message
+      - correlationId
+      description: Единая ошибка. details содержит только безопасные локальные данные; raw Remap errors и секреты
+        исключены.
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          format: email
+          example: buyer@example.invalid
+        name:
+          type: string
+          example: Учебный покупатель
+        phone:
+          type: string
+          example: '+70000000000'
+        role:
+          type: string
+          enum:
+          - CUSTOMER
+          - ADMIN
+          example: CUSTOMER
+      required:
+      - id
+      - email
+      - name
+      - role
+    Csrf:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          example: synthetic-csrf-token
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - token
+      - expiresAt
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: buyer@example.invalid
+        password:
+          type: string
+          format: password
+          minLength: 15
+          maxLength: 128
+          writeOnly: true
+          example: synthetic-long-password
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Учебный покупатель
+        phone:
+          type: string
+          maxLength: 32
+          example: '+70000000000'
+      required:
+      - email
+      - password
+      - name
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: buyer@example.invalid
+        password:
+          type: string
+          format: password
+          maxLength: 128
+          writeOnly: true
+          example: synthetic-long-password
+      required:
+      - email
+      - password
+    ReauthRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        password:
+          type: string
+          format: password
+          maxLength: 128
+          writeOnly: true
+          example: synthetic-long-password
+      required:
+      - password
+    ReauthResult:
+      type: object
+      additionalProperties: false
+      properties:
+        validUntil:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - validUntil
+    SessionResult:
+      type: object
+      additionalProperties: false
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        csrfToken:
+          type: string
+          example: synthetic-csrf-token
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - user
+      - csrfToken
+      - expiresAt
+    ProfilePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Новое имя
+        phone:
+          type: string
+          maxLength: 32
+          example: '+70000000000'
+      description: Не менее одного поля. role, email, ownerId и внешний контрагент через PATCH не изменяются.
+      minProperties: 1
+    Category:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        parentId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        name:
+          type: string
+          example: Строительные материалы
+      required:
+      - id
+      - parentId
+      - name
+    CategoryList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+          minItems: 0
+          maxItems: 100
+      required:
+      - items
+    Warehouse:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          example: Склад 1
+      required:
+      - id
+      - name
+    WarehouseList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warehouse'
+          minItems: 0
+          maxItems: 100
+      required:
+      - items
+    Product:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        parentProductId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        kind:
+          type: string
+          enum:
+          - PRODUCT
+          - VARIANT
+          example: PRODUCT
+        categoryId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        name:
+          type: string
+          example: Товар учебный
+        article:
+          type: string
+          example: DEMO-01
+        unit:
+          type: string
+          example: шт
+        allowsFractional:
+          type: boolean
+          example: false
+        sellable:
+          type: boolean
+          example: true
+        archived:
+          type: boolean
+          example: false
+        unitPrice:
+          anyOf:
+          - $ref: '#/components/schemas/UnitPrice'
+          - type: 'null'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+        characteristics:
+          type: object
+          additionalProperties:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+            example: https://shop.example.com/images/demo.png
+          minItems: 0
+          maxItems: 100
+        observedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        priceObservedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - id
+      - parentProductId
+      - kind
+      - categoryId
+      - name
+      - unit
+      - allowsFractional
+      - sellable
+      - archived
+      - unitPrice
+      - currency
+      - characteristics
+      - images
+      - observedAt
+      - priceObservedAt
+    ProductList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    ProductDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        product:
+          $ref: '#/components/schemas/Product'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+          minItems: 0
+          maxItems: 100
+      required:
+      - product
+      - variants
+    AvailabilityItem:
+      type: object
+      additionalProperties: false
+      properties:
+        warehouse:
+          $ref: '#/components/schemas/Warehouse'
+        available:
+          anyOf:
+          - $ref: '#/components/schemas/Quantity'
+          - type: 'null'
+        quality:
+          type: string
+          enum:
+          - FRESH
+          - STALE
+          - RECALCULATING
+          - UNKNOWN
+          example: FRESH
+        observedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        canCheckout:
+          type: boolean
+          example: true
+      required:
+      - warehouse
+      - available
+      - quality
+      - observedAt
+      - canCheckout
+      description: available = max(0, freeStock), без продажи ожидания. При неизвестности available=null; данные
+        старше 5 минут не подтверждают оформление.
+    Availability:
+      type: object
+      additionalProperties: false
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityItem'
+          minItems: 0
+          maxItems: 100
+      required:
+      - productId
+      - items
+    CartItem:
+      type: object
+      additionalProperties: false
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          example: Товар учебный
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        shownUnitPrice:
+          anyOf:
+          - $ref: '#/components/schemas/UnitPrice'
+          - type: 'null'
+        lineTotal:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        canCheckout:
+          type: boolean
+          example: true
+        blockingReason:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - productId
+      - name
+      - quantity
+      - shownUnitPrice
+      - lineTotal
+      - canCheckout
+      - blockingReason
+    Cart:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          example: 3
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+          minItems: 0
+          maxItems: 100
+        estimatedTotal:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+      required:
+      - version
+      - items
+      - estimatedTotal
+      - currency
+    CartAddRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/PositiveQuantity'
+      required:
+      - productId
+      - quantity
+      description: quantity >0; повторное новое добавление увеличивает количество, повтор того же ключа не увеличивает.
+    QuantityRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        quantity:
+          $ref: '#/components/schemas/PositiveQuantity'
+      required:
+      - quantity
+      description: Абсолютное количество >0; для удаления используется DELETE.
+    QuoteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        cartVersion:
+          type: integer
+          minimum: 0
+          example: 3
+      required:
+      - cartVersion
+    QuoteItem:
+      type: object
+      additionalProperties: false
+      properties:
+        productId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        unitPrice:
+          $ref: '#/components/schemas/UnitPrice'
+        lineTotal:
+          $ref: '#/components/schemas/Money'
+      required:
+      - productId
+      - quantity
+      - unitPrice
+      - lineTotal
+    Quote:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - PENDING
+          - READY
+          - REJECTED
+          - EXPIRED
+          example: PENDING
+        cartVersion:
+          type: integer
+          minimum: 0
+          example: 3
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteItem'
+          minItems: 0
+          maxItems: 100
+        warehouseId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        total:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+        priceAcceptance:
+          $ref: '#/components/schemas/PriceAcceptance'
+        expiresAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/Error'
+          - type: 'null'
+      required:
+      - id
+      - status
+      - cartVersion
+      - items
+      - warehouseId
+      - total
+      - currency
+      - priceAcceptance
+      - expiresAt
+      - error
+      description: Серверный расчёт хранится как LOCAL/CHECKOUT_QUOTE в integration_operations. READY — проверены
+        цены/один склад; срок 5 минут. Это не резерв и не обещание неизменности внешнего учёта.
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        quoteId:
+          $ref: '#/components/schemas/Id'
+        cartVersion:
+          type: integer
+          minimum: 0
+          example: 3
+      required:
+      - quoteId
+      - cartVersion
+      description: Отправка означает явное принятие цен готового расчёта. Суммы от клиента не принимаются. При новой
+        цене нужен новый расчёт и новый ключ.
+    OrderItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        productId:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          example: Товар учебный
+        unit:
+          type: string
+          example: шт
+        characteristics:
+          type: object
+          additionalProperties:
+            type: string
+        unitPrice:
+          $ref: '#/components/schemas/UnitPrice'
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        lineTotal:
+          $ref: '#/components/schemas/Money'
+        reservedQuantity:
+          $ref: '#/components/schemas/Quantity'
+        cancelledQuantity:
+          $ref: '#/components/schemas/Quantity'
+        shippedQuantity:
+          $ref: '#/components/schemas/Quantity'
+        handedOverQuantity:
+          $ref: '#/components/schemas/Quantity'
+        returnedQuantity:
+          $ref: '#/components/schemas/Quantity'
+      required:
+      - id
+      - productId
+      - name
+      - unit
+      - characteristics
+      - unitPrice
+      - quantity
+      - lineTotal
+      - reservedQuantity
+      - cancelledQuantity
+      - shippedQuantity
+      - handedOverQuantity
+      - returnedQuantity
+    Order:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        number:
+          type: string
+          pattern: ^[0-9]+$
+          example: '1001'
+        version:
+          type: integer
+          minimum: 0
+          example: 1
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        reservationStatus:
+          $ref: '#/components/schemas/ReservationStatus'
+        warehouse:
+          $ref: '#/components/schemas/Warehouse'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          minItems: 1
+          maxItems: 100
+        total:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+        paymentDueAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        commandsBlocked:
+          type: boolean
+          example: false
+        accountingPaymentConfirmed:
+          type: boolean
+          example: false
+        returnSummary:
+          type: string
+          enum:
+          - NONE
+          - IN_PROGRESS
+          - PARTIALLY_RETURNED
+          - RETURNED
+          example: NONE
+        allowedActions:
+          type: array
+          items:
+            type: string
+            example: PAY
+          minItems: 0
+          maxItems: 100
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - number
+      - version
+      - status
+      - paymentStatus
+      - reservationStatus
+      - warehouse
+      - items
+      - total
+      - currency
+      - paymentDueAt
+      - commandsBlocked
+      - accountingPaymentConfirmed
+      - returnSummary
+      - allowedActions
+      - createdAt
+      - updatedAt
+      description: Только локальные id и состояния. RESERVED/PAID ещё не разрешает отгрузку без подтверждённого
+        учётного платежа. SHIPPED и COMPLETED различаются фактом передачи.
+    OrderList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    HistoryEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        eventType:
+          type: string
+          example: RESERVATION_CONFIRMED
+        orderVersion:
+          type: integer
+          minimum: 0
+          example: 1
+        message:
+          type: string
+          example: Резерв подтверждён
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - eventType
+      - orderVersion
+      - message
+      - createdAt
+    HistoryList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEvent'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    Operation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          example: CHECKOUT
+        status:
+          $ref: '#/components/schemas/OperationStatus'
+        orderId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        resourceId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/Error'
+          - type: 'null'
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - kind
+      - status
+      - orderId
+      - resourceId
+      - error
+      - createdAt
+      - updatedAt
+      description: Безопасное представление только разрешённых бизнес-команд; payload, raw result, syncId, внешние
+        id, секреты и чужие команды не выдаются. Успех — завершение процесса, WAITING не равен отказу.
+    Accepted:
+      type: object
+      additionalProperties: false
+      properties:
+        operationId:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        resourceId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        status:
+          $ref: '#/components/schemas/OperationStatus'
+        pollUrl:
+          type: string
+          example: /api/operations/10000000-0000-4000-8000-000000000001
+      required:
+      - operationId
+      - orderId
+      - resourceId
+      - status
+      - pollUrl
+    ReasonRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Покупатель отменил остаток заказа
+      required:
+      - reason
+    Payment:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+        status:
+          $ref: '#/components/schemas/OperationStatus'
+        confirmedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        accountingConfirmed:
+          type: boolean
+          example: false
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - orderId
+      - amount
+      - currency
+      - status
+      - confirmedAt
+      - accountingConfirmed
+      - createdAt
+    PaymentList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    PaymentRequest:
+      type: object
+      additionalProperties: false
+      properties: {}
+      description: Тело — пустой объект. Сумма и валюта вычисляются из принятого заказа. Номера карт и provider
+        payment id клиент не передаёт.
+    OrderQuantity:
+      type: object
+      additionalProperties: false
+      properties:
+        orderItemId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/PositiveQuantity'
+      required:
+      - orderItemId
+      - quantity
+    ShipmentRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderQuantity'
+          minItems: 1
+          maxItems: 100
+      required:
+      - items
+      description: Положительные количества собственных строк заказа; сумма закреплённых и исполненных количеств
+        не превышает заказанное.
+    ShipmentItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderItemId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+      required:
+      - id
+      - orderItemId
+      - quantity
+    Shipment:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          $ref: '#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/ShipmentStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShipmentItem'
+          minItems: 1
+          maxItems: 100
+        confirmedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        handedOverAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - id
+      - orderId
+      - status
+      - items
+      - confirmedAt
+      - handedOverAt
+    ShipmentList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    HandoverRequest:
+      type: object
+      additionalProperties: false
+      properties: {}
+      description: Однократное подтверждение фактической передачи указанной отгрузки; требует подтверждённой отгрузки
+        без конфликта.
+    ReturnQuantity:
+      type: object
+      additionalProperties: false
+      properties:
+        shipmentItemId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/PositiveQuantity'
+      required:
+      - shipmentItemId
+      - quantity
+    ReturnDecisionItem:
+      type: object
+      additionalProperties: false
+      properties:
+        shipmentItemId:
+          $ref: '#/components/schemas/Id'
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+      required:
+      - shipmentItemId
+      - quantity
+    ReturnRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        shipmentId:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnQuantity'
+          minItems: 1
+          maxItems: 100
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Товар возвращается
+      required:
+      - shipmentId
+      - items
+      - reason
+    ReturnItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        shipmentItemId:
+          $ref: '#/components/schemas/Id'
+        requestedQuantity:
+          $ref: '#/components/schemas/Quantity'
+        approvedQuantity:
+          $ref: '#/components/schemas/Quantity'
+        receivedQuantity:
+          $ref: '#/components/schemas/Quantity'
+        compensation:
+          $ref: '#/components/schemas/Money'
+      required:
+      - id
+      - shipmentItemId
+      - requestedQuantity
+      - approvedQuantity
+      - receivedQuantity
+      - compensation
+    Return:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          $ref: '#/components/schemas/Id'
+        shipmentId:
+          $ref: '#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/ReturnStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnItem'
+          minItems: 1
+          maxItems: 100
+        reason:
+          type: string
+          example: Товар возвращается
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        completedAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+      required:
+      - id
+      - orderId
+      - shipmentId
+      - status
+      - items
+      - reason
+      - createdAt
+      - completedAt
+    ReturnList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Return'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    ReturnDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+          example: APPROVE
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Решение администратора
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnDecisionItem'
+          minItems: 1
+          maxItems: 100
+      required:
+      - decision
+      - reason
+      description: APPROVE требует items с quantity >=0 и хотя бы одной положительной строкой; не больше requested.
+        REJECT запрещает items и не допускается после приёма.
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: APPROVE
+          required:
+          - decision
+        then:
+          required:
+          - items
+        else:
+          not:
+            required:
+            - items
+    ReturnReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnQuantity'
+          minItems: 1
+          maxItems: 100
+      required:
+      - items
+      description: Фактически принятое положительное количество, не выше одобренного. Команда разрешает создание
+        товарного возврата и рассчитанной денежной компенсации. Дополнительная reauth обязательна.
+    RefundRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        paymentId:
+          $ref: '#/components/schemas/Id'
+        returnId:
+          $ref: '#/components/schemas/Id'
+        cancellationOperationId:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderQuantity'
+          minItems: 1
+          maxItems: 100
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Согласованная компенсация
+      required:
+      - paymentId
+      - items
+      - reason
+      description: Сумму считает сервер. Ровно одно основание; товарный возврат подтверждён либо отмена закрепила
+        неотгруженную часть. Существующее обязательство не создаётся повторно.
+      oneOf:
+      - required:
+        - returnId
+        not:
+          required:
+          - cancellationOperationId
+      - required:
+        - cancellationOperationId
+        not:
+          required:
+          - returnId
+    Refund:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        paymentId:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+          example: RUB
+        status:
+          $ref: '#/components/schemas/OperationStatus'
+        accountingConfirmed:
+          type: boolean
+          example: false
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - paymentId
+      - amount
+      - currency
+      - status
+      - accountingConfirmed
+      - createdAt
+    RefundList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Refund'
+          minItems: 0
+          maxItems: 100
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - items
+      - nextCursor
+      description: Keyset-пагинация; nextCursor=null после последней страницы.
+    ConflictResolution:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - CONTINUE
+          - CANCEL_REMAINDER
+          example: CONTINUE
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Внешний документ сверен, принято решение
+      required:
+      - decision
+      - reason
+      description: CONTINUE разрешён после адресной сверки соответствия исходным условиям, без молчаливого переписывания
+        снимка; иначе сохраняется конфликт.
+    SyncState:
+      type: object
+      additionalProperties: false
+      properties:
+        streamKey:
+          type: string
+          example: catalog/product
+        generation:
+          type: integer
+          minimum: 0
+          example: 1
+        lastIncrementSuccessAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        lastFullSuccessAt:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        lastError:
+          type:
+          - string
+          - 'null'
+          example: null
+      required:
+      - streamKey
+      - generation
+      - lastIncrementSuccessAt
+      - lastFullSuccessAt
+      - lastError
+    SyncStateList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncState'
+          minItems: 0
+          maxItems: 100
+      required:
+      - items
+    SyncRunRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        streamKey:
+          type: string
+          enum:
+          - catalog/product
+          - catalog/variant
+          - stock/all
+          - orders/active
+          example: catalog/product
+        mode:
+          type: string
+          enum:
+          - INCREMENTAL
+          - FULL
+          example: INCREMENTAL
+      required:
+      - streamKey
+      - mode
+    RemapMeta:
+      type: object
+      additionalProperties: true
+      properties:
+        href:
+          type: string
+          format: uri
+          example: https://api.moysklad.ru/api/remap/1.2/entity/customerorder/30000000-0000-4000-8000-000000000001
+        type:
+          type: string
+          example: customerorder
+      required:
+      - href
+      - type
+    RemapEvent:
+      type: object
+      additionalProperties: true
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        action:
+          type: string
+          enum:
+          - CREATE
+          - UPDATE
+          - DELETE
+          example: CREATE
+        meta:
+          $ref: '#/components/schemas/RemapMeta'
+      required:
+      - accountId
+      - action
+      - meta
+    RemapWebhook:
+      type: object
+      additionalProperties: false
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/RemapEvent'
+          minItems: 1
+          maxItems: 1000
+        auditContext:
+          type: object
+          additionalProperties: true
+      required:
+      - events
+      description: Сырой внешний контракт допускается только на выделенном приёмнике. Stock-сигнал описан второй
+        веткой, href не выполняется вслепую.
+    StockWebhook:
+      type: object
+      additionalProperties: true
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        stockType:
+          type: string
+          enum:
+          - stock
+          example: stock
+        reportType:
+          type: string
+          enum:
+          - all
+          - bystore
+          example: all
+        reportUrl:
+          type: string
+          format: uri
+          example: https://api.moysklad.ru/api/remap/1.2/report/stock/bystore/current?changedSince=2026-12-07%2018:00:00
+      required:
+      - accountId
+      - stockType
+      - reportType
+      - reportUrl
+    WebhookPayload:
+      oneOf:
+      - $ref: '#/components/schemas/RemapWebhook'
+      - $ref: '#/components/schemas/StockWebhook'
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+        example: task9-command-0001
+      description: Уникален в области субъекта и вида команды. Проверяется после прав. То же тело — прежняя операция/результат,
+        другое —409; повтор проверяется до актуальной версии.
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^"[0-9]+"$
+        example: '"3"'
+      description: Сильный ETag версии корзины или заказа, полученный при GET. Для операций над shipment/return
+        используется версия родительского заказа. Нет заголовка —428, устарел —412. На повторе ключа сначала возвращается
+        прежний результат.
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        maxLength: 2048
+        example: opaque-page-cursor
+      description: Непрозрачный cursor следующей страницы.
+  headers:
+    ETag:
+      description: Версия ресурса, например "3"; для вложенной бизнес-сущности — версия её заказа.
+      schema:
+        type: string
+    Location:
+      description: Локальный URL созданного ресурса или операции для опроса.
+      schema:
+        type: string
+    SetCookie:
+      description: '__Host-ShopSession или __Host-AdminSession: Secure; HttpOnly; SameSite=Lax; Path=/; без Domain.
+        До входа — __Host-PreAuthSession. Значение синтетическое.'
+      schema:
+        type: string
+    RetryAfter:
+      description: Секунды до следующей попытки.
+      schema:
+        type: integer
+        minimum: 1
+    CacheControl:
+      description: 'Персональные ответы: no-store.'
+      schema:
+        type: string
+        example: no-store
+  responses:
+    Error400:
+      description: Некорректный запрос или структура.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Некорректный запрос или структура.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error401:
+      description: Нет действующей сессии.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Нет действующей сессии.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error403:
+      description: Недостаточная роль, неверный CSRF/Origin либо нужна reauth.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: FORBIDDEN
+            message: Недостаточная роль, неверный CSRF/Origin либо нужна reauth.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error404:
+      description: Объект не найден или не принадлежит субъекту.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Объект не найден или не принадлежит субъекту.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error409:
+      description: Конфликт ключа, состояния, цены, наличия или активного обязательства.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: STATE_CONFLICT
+            message: Конфликт ключа, состояния, цены, наличия или активного обязательства.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error412:
+      description: If-Match устарел.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VERSION_CONFLICT
+            message: If-Match устарел.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error413:
+      description: Тело больше 1 MiB или пачка больше 1000 событий.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Тело больше 1 MiB или пачка больше 1000 событий.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error422:
+      description: Нарушены бизнес-правила количества, суммы или основания.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Нарушены бизнес-правила количества, суммы или основания.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error428:
+      description: Отсутствует обязательный If-Match.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: PRECONDITION_REQUIRED
+            message: Отсутствует обязательный If-Match.
+            correlationId: 10000000-0000-4000-8000-000000000001
+    Error429:
+      description: Ограничение частоты; повтор после Retry-After.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Ограничение частоты; повтор после Retry-After.
+            correlationId: 10000000-0000-4000-8000-000000000001
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+    Error503:
+      description: Временная недоступность; запрос не принят при отсутствии долговечной записи.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: REQUEST_FAILED
+            message: Временная недоступность; запрос не принят при отсутствии долговечной записи.
+            correlationId: 10000000-0000-4000-8000-000000000001
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+  securitySchemes:
+    CustomerSession:
+      type: apiKey
+      in: cookie
+      name: __Host-ShopSession
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: __Host-AdminSession
+    CsrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token

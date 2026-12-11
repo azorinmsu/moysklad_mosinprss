@@ -1,6 +1,59 @@
 @startuml
-title TODO: order state
-' Требования к содержимому: docs/diagrams/state-machine/README.md
-' В сдаче вместо этой заглушки должна быть диаграмма.
-' Готового решения в шаблоне нет намеренно.
+title Task9 — Исполнение заказа
+hide empty description
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam dpi 150
+skinparam state {
+  BackgroundColor #F3F7FC
+  BorderColor #496585
+  FontColor #182D44
+}
+skinparam ArrowColor #53677B
+top to bottom direction
+
+state "Ожидает резерва\nPENDING_RESERVATION" as PENDING_RESERVATION
+state "Резерв подтверждён\nRESERVED" as RESERVED
+state "Комплектуется\nPICKING" as PICKING
+state "Частично отгружен\nPARTIALLY_SHIPPED" as PARTIALLY_SHIPPED
+state "Все документы отгрузки\nподтверждены\nSHIPPED" as SHIPPED
+state "Товар передан, исполнение\nзавершено\nCOMPLETED" as COMPLETED
+state "Выполняется отмена\nCANCELLING" as CANCELLING
+state "Полностью отменён\nCANCELLED" as CANCELLED
+state "Остаток отменён, часть\nисполнена\nPARTIALLY_CANCELLED" as PARTIALLY_CANCELLED
+state "Оформление отклонено\nFAILED" as FAILED
+
+[*] --> PENDING_RESERVATION
+PENDING_RESERVATION --> RESERVED : O01 · Резерв проверен
+PENDING_RESERVATION --> FAILED : O02 · Подтверждённый отказ
+RESERVED --> PICKING : O03 · Начать комплектацию
+PICKING --> RESERVED : O04 · Отгрузка отклонена
+PICKING --> PARTIALLY_SHIPPED : O05 · Часть отгружена
+PARTIALLY_SHIPPED --> PARTIALLY_SHIPPED : O06 · Следующая частичная отгрузка
+PICKING --> SHIPPED : O07 · Полная отгрузка подтверждена
+PARTIALLY_SHIPPED --> SHIPPED : O08 · Отгружен остаток
+SHIPPED --> COMPLETED : O09 · Всё передано
+PENDING_RESERVATION --> CANCELLING : O10 · Запрос отмены
+RESERVED --> CANCELLING : O11 · Отмена / истёк срок
+PICKING --> CANCELLING : O12 · Отмена при комплектации
+PARTIALLY_SHIPPED --> CANCELLING : O13 · Отмена остатка
+CANCELLING --> CANCELLED : O14 · Полная отмена завершена
+CANCELLING --> PARTIALLY_CANCELLED : O15 · Отмена остатка завершена
+CANCELLING --> SHIPPED : O16 · Отгрузка выиграла гонку
+CANCELLING --> FAILED : O17 · Оформление не состоялось
+COMPLETED --> [*]
+CANCELLED --> [*]
+PARTIALLY_CANCELLED --> [*]
+FAILED --> [*]
+
+legend bottom
+Деньги, резерв, возврат и обмен имеют собственные автоматы.
+UNKNOWN не переводит заказ в FAILED.
+Конфликт блокирует команды через NEEDS_REVIEW внешней операции.
+Возвраты не стирают COMPLETED и исходную отгрузку.
+endlegend
 @enduml

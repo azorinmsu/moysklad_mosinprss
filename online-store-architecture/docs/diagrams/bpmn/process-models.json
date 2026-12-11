@@ -1,0 +1,3219 @@
+{
+  "external-operation": {
+    "title": "SP-01. Устойчивая внешняя операция",
+    "rows": 6,
+    "actors": [
+      "provider"
+    ],
+    "note": "Одна сохранённая операция; provider, id и body неизменны. UNKNOWN сначала сверяется. Fencing защищает локальную запись, не отменяет ушедший HTTP. Ответ с ошибкой классифицируется до повтора.",
+    "nodes": [
+      {
+        "id": "external-operation_start",
+        "label": "Сохранённая работа",
+        "kind": "start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "external-operation_claim",
+        "label": "Получить lease / fencing",
+        "kind": "service",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "external-operation_known",
+        "label": "Нужна сверка?",
+        "kind": "xor",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "external-operation_send",
+        "label": "Отправить прежнюю команду",
+        "kind": "send",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "external-operation_receive",
+        "label": "Проверить ответ",
+        "kind": "receive",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "external-operation_timeout",
+        "label": "10 секунд",
+        "kind": "boundary_timer",
+        "col": 4,
+        "row": 0,
+        "attached": "external-operation_receive",
+        "duration": "PT10S",
+        "interrupting": true
+      },
+      {
+        "id": "external-operation_unknown",
+        "label": "Сохранить UNKNOWN",
+        "kind": "service",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "external-operation_lookup",
+        "label": "Выяснить прежний исход",
+        "kind": "service",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "external-operation_result",
+        "label": "Каков результат?",
+        "kind": "xor",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "external-operation_commit",
+        "label": "Проверить fencing; сохранить",
+        "kind": "service",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "external-operation_ok",
+        "label": "CONFIRMED",
+        "kind": "end",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "external-operation_reject",
+        "label": "Доказанный отказ",
+        "kind": "error_end",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "external-operation_age",
+        "label": "Ожидание >5 мин?",
+        "kind": "xor",
+        "col": 3,
+        "row": 3
+      },
+      {
+        "id": "external-operation_incident",
+        "label": "Зарегистрировать инцидент",
+        "kind": "service",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "external-operation_pause",
+        "label": "Backoff / срок 429",
+        "kind": "timer",
+        "col": 3,
+        "row": 4,
+        "duration": "${persistedRetryDelay}"
+      },
+      {
+        "id": "external-operation_review",
+        "label": "Нужен оператор?",
+        "kind": "xor",
+        "col": 2,
+        "row": 5
+      },
+      {
+        "id": "external-operation_human",
+        "label": "Разрешить неоднозначность",
+        "kind": "user",
+        "col": 1,
+        "row": 5
+      },
+      {
+        "id": "external-operation_check",
+        "label": "Сохранить NEEDS_REVIEW",
+        "kind": "service",
+        "col": 0,
+        "row": 5
+      },
+      {
+        "id": "external-operation_done",
+        "label": "Итог уже сохранён?",
+        "kind": "xor",
+        "col": 1,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "external-operation_Flow_1",
+        "source": "external-operation_claim",
+        "target": "external-operation_known",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_2",
+        "source": "external-operation_known",
+        "target": "external-operation_lookup",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_3",
+        "source": "external-operation_known",
+        "target": "external-operation_send",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "external-operation_Flow_4",
+        "source": "external-operation_send",
+        "target": "external-operation_receive",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_5",
+        "source": "external-operation_receive",
+        "target": "external-operation_result",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_6",
+        "source": "external-operation_timeout",
+        "target": "external-operation_unknown",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_7",
+        "source": "external-operation_unknown",
+        "target": "external-operation_lookup",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_8",
+        "source": "external-operation_lookup",
+        "target": "external-operation_result",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_9",
+        "source": "external-operation_result",
+        "target": "external-operation_commit",
+        "label": "Успех",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_10",
+        "source": "external-operation_commit",
+        "target": "external-operation_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_11",
+        "source": "external-operation_result",
+        "target": "external-operation_reject",
+        "label": "Отказ без эффекта",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_12",
+        "source": "external-operation_result",
+        "target": "external-operation_age",
+        "label": "Не установлен",
+        "default": true
+      },
+      {
+        "id": "external-operation_Flow_13",
+        "source": "external-operation_age",
+        "target": "external-operation_incident",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_14",
+        "source": "external-operation_age",
+        "target": "external-operation_pause",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "external-operation_Flow_15",
+        "source": "external-operation_incident",
+        "target": "external-operation_pause",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_16",
+        "source": "external-operation_pause",
+        "target": "external-operation_review",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_17",
+        "source": "external-operation_review",
+        "target": "external-operation_lookup",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "external-operation_Flow_18",
+        "source": "external-operation_review",
+        "target": "external-operation_check",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_19",
+        "source": "external-operation_check",
+        "target": "external-operation_human",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_20",
+        "source": "external-operation_human",
+        "target": "external-operation_lookup",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_21",
+        "source": "external-operation_start",
+        "target": "external-operation_done",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_22",
+        "source": "external-operation_done",
+        "target": "external-operation_ok",
+        "label": "CONFIRMED",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_23",
+        "source": "external-operation_done",
+        "target": "external-operation_reject",
+        "label": "REJECTED",
+        "default": false
+      },
+      {
+        "id": "external-operation_Flow_24",
+        "source": "external-operation_done",
+        "target": "external-operation_claim",
+        "label": "Незавершено",
+        "default": true
+      }
+    ],
+    "messages": [
+      {
+        "id": "external-operation_MessageFlow_1",
+        "node": "external-operation_send",
+        "actor": "provider",
+        "direction": "out",
+        "label": "Команда с прежним id"
+      },
+      {
+        "id": "external-operation_MessageFlow_2",
+        "node": "external-operation_receive",
+        "actor": "provider",
+        "direction": "in",
+        "label": "Ответ"
+      },
+      {
+        "id": "external-operation_MessageFlow_3",
+        "node": "external-operation_lookup",
+        "actor": "provider",
+        "direction": "out",
+        "label": "GET результата"
+      },
+      {
+        "id": "external-operation_MessageFlow_4",
+        "node": "external-operation_lookup",
+        "actor": "provider",
+        "direction": "in",
+        "label": "Проверенные факты"
+      }
+    ]
+  },
+  "quote-validation": {
+    "title": "SP-02. Проверка предложения",
+    "rows": 4,
+    "actors": [
+      "ms"
+    ],
+    "note": "Чтения выполняются параллельно в пределах общей квоты. N позиций цены — последовательный multi-instance; резерв не создаётся. Результат включает один склад, цену и время наблюдения.",
+    "nodes": [
+      {
+        "id": "quote-validation_start",
+        "label": "Запрос проверки",
+        "kind": "start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "quote-validation_fork",
+        "label": "Запустить проверки",
+        "kind": "parallel",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "quote-validation_prices",
+        "label": "Актуальная цена каждой позиции",
+        "kind": "call",
+        "col": 2,
+        "row": 0,
+        "called": "external-operation",
+        "multi": "sequential",
+        "cardinality": "${basketLineCount}"
+      },
+      {
+        "id": "quote-validation_stock",
+        "label": "Свежий freeStock по складам",
+        "kind": "call",
+        "col": 1,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "quote-validation_join",
+        "label": "Дождаться обоих",
+        "kind": "parallel",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "quote-validation_rules",
+        "label": "Проверить ассортимент и склад",
+        "kind": "rule",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "quote-validation_valid",
+        "label": "Условия пригодны?",
+        "kind": "xor",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "quote-validation_ready",
+        "label": "Предложение проверено",
+        "kind": "end",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "quote-validation_reject",
+        "label": "Цена / наличие недопустимы",
+        "kind": "error_end",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "quote-validation_prices_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 2,
+        "row": 0,
+        "attached": "quote-validation_prices"
+      },
+      {
+        "id": "quote-validation_stock_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 1,
+        "row": 1,
+        "attached": "quote-validation_stock"
+      }
+    ],
+    "edges": [
+      {
+        "id": "quote-validation_Flow_1",
+        "source": "quote-validation_start",
+        "target": "quote-validation_fork",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_2",
+        "source": "quote-validation_fork",
+        "target": "quote-validation_prices",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_3",
+        "source": "quote-validation_fork",
+        "target": "quote-validation_stock",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_4",
+        "source": "quote-validation_prices",
+        "target": "quote-validation_join",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_5",
+        "source": "quote-validation_stock",
+        "target": "quote-validation_join",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_6",
+        "source": "quote-validation_join",
+        "target": "quote-validation_rules",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_7",
+        "source": "quote-validation_rules",
+        "target": "quote-validation_valid",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_8",
+        "source": "quote-validation_valid",
+        "target": "quote-validation_ready",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_9",
+        "source": "quote-validation_valid",
+        "target": "quote-validation_reject",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "quote-validation_Flow_10",
+        "source": "quote-validation_prices_error",
+        "target": "quote-validation_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "quote-validation_Flow_11",
+        "source": "quote-validation_stock_error",
+        "target": "quote-validation_reject",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "quote-validation_MessageFlow_1",
+        "node": "quote-validation_prices",
+        "actor": "ms",
+        "direction": "out",
+        "label": "GET product / variant"
+      },
+      {
+        "id": "quote-validation_MessageFlow_2",
+        "node": "quote-validation_stock",
+        "actor": "ms",
+        "direction": "out",
+        "label": "GET bystore/current"
+      }
+    ]
+  },
+  "catalog-sync": {
+    "title": "BP-01. Синхронизация каталога",
+    "rows": 5,
+    "actors": [
+      "ms"
+    ],
+    "note": "Инкремент каждые 4 мин, overlap 2 мин; полный запуск каждые 23 ч, успешное покрытие ≤24 ч. Ошибка не продвигает checkpoint. Архив не удаляет снимки заказов; изображения загружаются отдельно.",
+    "nodes": [
+      {
+        "id": "catalog-sync_timer",
+        "label": "Цикл 4 минуты",
+        "kind": "timer_start",
+        "col": 0,
+        "row": 0,
+        "cycle": "R/PT4M"
+      },
+      {
+        "id": "catalog-sync_hook",
+        "label": "Сигнал / ручной запуск",
+        "kind": "message_start",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "catalog-sync_lease",
+        "label": "Захватить поток и курсор",
+        "kind": "service",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "catalog-sync_mode",
+        "label": "Нужен полный обход?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "catalog-sync_full",
+        "label": "Все группы, product, variant",
+        "kind": "rule",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "catalog-sync_delta",
+        "label": "updated с overlap 2 мин",
+        "kind": "rule",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "catalog-sync_merge",
+        "label": "Объединить режим",
+        "kind": "xor",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "catalog-sync_read",
+        "label": "Прочитать следующую страницу",
+        "kind": "call",
+        "col": 4,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "catalog-sync_apply",
+        "label": "Upsert; архив скрыть",
+        "kind": "service",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "catalog-sync_more",
+        "label": "Есть следующая страница?",
+        "kind": "xor",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "catalog-sync_checkpoint",
+        "label": "Зафиксировать покрытие",
+        "kind": "service",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "catalog-sync_images",
+        "label": "Поставить обновление изображений",
+        "kind": "service",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "id": "catalog-sync_ok",
+        "label": "Каталог актуализирован",
+        "kind": "end",
+        "col": 0,
+        "row": 3
+      },
+      {
+        "id": "catalog-sync_keep",
+        "label": "Сохранить прежний checkpoint",
+        "kind": "service",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "catalog-sync_wait",
+        "label": "Backoff / срок 429",
+        "kind": "timer",
+        "col": 3,
+        "row": 4,
+        "duration": "${persistedRetryDelay}"
+      },
+      {
+        "id": "catalog-sync_review",
+        "label": "Исправить причину отказа",
+        "kind": "user",
+        "col": 2,
+        "row": 4
+      },
+      {
+        "id": "catalog-sync_err",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 4,
+        "row": 1,
+        "attached": "catalog-sync_read"
+      }
+    ],
+    "edges": [
+      {
+        "id": "catalog-sync_Flow_1",
+        "source": "catalog-sync_timer",
+        "target": "catalog-sync_lease",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_2",
+        "source": "catalog-sync_hook",
+        "target": "catalog-sync_lease",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_3",
+        "source": "catalog-sync_lease",
+        "target": "catalog-sync_mode",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_4",
+        "source": "catalog-sync_mode",
+        "target": "catalog-sync_full",
+        "label": "Первый / >23 ч",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_5",
+        "source": "catalog-sync_mode",
+        "target": "catalog-sync_delta",
+        "label": "Инкремент",
+        "default": true
+      },
+      {
+        "id": "catalog-sync_Flow_6",
+        "source": "catalog-sync_full",
+        "target": "catalog-sync_merge",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_7",
+        "source": "catalog-sync_delta",
+        "target": "catalog-sync_merge",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_8",
+        "source": "catalog-sync_merge",
+        "target": "catalog-sync_read",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_9",
+        "source": "catalog-sync_read",
+        "target": "catalog-sync_apply",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_10",
+        "source": "catalog-sync_apply",
+        "target": "catalog-sync_more",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_11",
+        "source": "catalog-sync_more",
+        "target": "catalog-sync_read",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_12",
+        "source": "catalog-sync_more",
+        "target": "catalog-sync_checkpoint",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "catalog-sync_Flow_13",
+        "source": "catalog-sync_checkpoint",
+        "target": "catalog-sync_images",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_14",
+        "source": "catalog-sync_images",
+        "target": "catalog-sync_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_15",
+        "source": "catalog-sync_err",
+        "target": "catalog-sync_keep",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_16",
+        "source": "catalog-sync_keep",
+        "target": "catalog-sync_review",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_17",
+        "source": "catalog-sync_review",
+        "target": "catalog-sync_wait",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "catalog-sync_Flow_18",
+        "source": "catalog-sync_wait",
+        "target": "catalog-sync_read",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "catalog-sync_MessageFlow_1",
+        "node": "catalog-sync_read",
+        "actor": "ms",
+        "direction": "out",
+        "label": "Справочники / страницы"
+      },
+      {
+        "id": "catalog-sync_MessageFlow_2",
+        "node": "catalog-sync_read",
+        "actor": "ms",
+        "direction": "in",
+        "label": "Проверенные данные"
+      }
+    ]
+  },
+  "stock-sync": {
+    "title": "BP-02. Синхронизация остатков",
+    "rows": 5,
+    "actors": [
+      "ms"
+    ],
+    "note": "bystore/current: stock, reserve, inTransit, freeStock; один stockType на запрос, все 5 складов. Не дельта. Null/отсутствие доказательства не ноль. Gate не снимается фоновым отчётом.",
+    "nodes": [
+      {
+        "id": "stock-sync_timer",
+        "label": "Цикл 4 минуты",
+        "kind": "timer_start",
+        "col": 0,
+        "row": 0,
+        "cycle": "R/PT4M"
+      },
+      {
+        "id": "stock-sync_hook",
+        "label": "stock-webhook / ручной запуск",
+        "kind": "message_start",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "stock-sync_lease",
+        "label": "Захватить поток",
+        "kind": "service",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "stock-sync_mode",
+        "label": "Полный отчёт?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "stock-sync_full",
+        "label": "Без changedSince; zeroLines",
+        "kind": "rule",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "stock-sync_delta",
+        "label": "changedSince с overlap 2 мин",
+        "kind": "rule",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "stock-sync_merge",
+        "label": "Выбрать окно",
+        "kind": "xor",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "stock-sync_read",
+        "label": "Прочитать четыре stockType",
+        "kind": "call",
+        "col": 4,
+        "row": 1,
+        "called": "external-operation",
+        "multi": "sequential",
+        "cardinality": "4"
+      },
+      {
+        "id": "stock-sync_quality",
+        "label": "Есть null / незавершённость?",
+        "kind": "xor",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "stock-sync_unknown",
+        "label": "Сохранить неизвестность; запретить продажу",
+        "kind": "service",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "stock-sync_pause",
+        "label": "Пауза пересчёта",
+        "kind": "timer",
+        "col": 2,
+        "row": 2,
+        "duration": "${persistedRetryDelay}"
+      },
+      {
+        "id": "stock-sync_apply",
+        "label": "Заменить проверенные значения",
+        "kind": "service",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "stock-sync_cursor",
+        "label": "Сохранить checkpoint",
+        "kind": "service",
+        "col": 3,
+        "row": 3
+      },
+      {
+        "id": "stock-sync_ok",
+        "label": "Покрытие подтверждено",
+        "kind": "end",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "stock-sync_keep",
+        "label": "Не продвигать cursor",
+        "kind": "service",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "stock-sync_review",
+        "label": "Разрешить отказ / инцидент",
+        "kind": "user",
+        "col": 3,
+        "row": 4
+      },
+      {
+        "id": "stock-sync_err",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 4,
+        "row": 1,
+        "attached": "stock-sync_read"
+      }
+    ],
+    "edges": [
+      {
+        "id": "stock-sync_Flow_1",
+        "source": "stock-sync_timer",
+        "target": "stock-sync_lease",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_2",
+        "source": "stock-sync_hook",
+        "target": "stock-sync_lease",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_3",
+        "source": "stock-sync_lease",
+        "target": "stock-sync_mode",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_4",
+        "source": "stock-sync_mode",
+        "target": "stock-sync_full",
+        "label": "Первый / окно >24 ч",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_5",
+        "source": "stock-sync_mode",
+        "target": "stock-sync_delta",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "stock-sync_Flow_6",
+        "source": "stock-sync_full",
+        "target": "stock-sync_merge",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_7",
+        "source": "stock-sync_delta",
+        "target": "stock-sync_merge",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_8",
+        "source": "stock-sync_merge",
+        "target": "stock-sync_read",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_9",
+        "source": "stock-sync_read",
+        "target": "stock-sync_quality",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_10",
+        "source": "stock-sync_quality",
+        "target": "stock-sync_unknown",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_11",
+        "source": "stock-sync_unknown",
+        "target": "stock-sync_pause",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_12",
+        "source": "stock-sync_pause",
+        "target": "stock-sync_read",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_13",
+        "source": "stock-sync_quality",
+        "target": "stock-sync_apply",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "stock-sync_Flow_14",
+        "source": "stock-sync_apply",
+        "target": "stock-sync_cursor",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_15",
+        "source": "stock-sync_cursor",
+        "target": "stock-sync_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_16",
+        "source": "stock-sync_err",
+        "target": "stock-sync_keep",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_17",
+        "source": "stock-sync_keep",
+        "target": "stock-sync_review",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "stock-sync_Flow_18",
+        "source": "stock-sync_review",
+        "target": "stock-sync_pause",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "stock-sync_MessageFlow_1",
+        "node": "stock-sync_read",
+        "actor": "ms",
+        "direction": "out",
+        "label": "4 GET bystore/current"
+      },
+      {
+        "id": "stock-sync_MessageFlow_2",
+        "node": "stock-sync_read",
+        "actor": "ms",
+        "direction": "in",
+        "label": "Текущие показатели"
+      }
+    ]
+  },
+  "checkout": {
+    "title": "BP-03. Оформление заказа",
+    "rows": 6,
+    "actors": [
+      "buyer",
+      "ms"
+    ],
+    "note": "Жизненный цикл quote и отдельной команды POST /orders. 202 после долговечного приёма; quote READY действует 5 мин. Snapshot RUB неизменяем. Оплата открывается только после проверенного резерва.",
+    "nodes": [
+      {
+        "id": "checkout_start",
+        "label": "Запрос расчёта",
+        "kind": "message_start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "checkout_key",
+        "label": "Проверить доступ, ключ и корзину",
+        "kind": "rule",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "checkout_repeat",
+        "label": "Повтор принятой команды?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "checkout_old",
+        "label": "Вернуть прежнюю operation",
+        "kind": "send",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "checkout_oldend",
+        "label": "Исходный результат",
+        "kind": "end",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "checkout_quote",
+        "label": "Проверить цену и наличие",
+        "kind": "call",
+        "col": 2,
+        "row": 1,
+        "called": "quote-validation"
+      },
+      {
+        "id": "checkout_offer",
+        "label": "Показать READY quote",
+        "kind": "send",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "checkout_accept",
+        "label": "Получить quoteId покупателя",
+        "kind": "receive",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "checkout_expiry",
+        "label": "5 минут",
+        "kind": "boundary_timer",
+        "col": 4,
+        "row": 1,
+        "attached": "checkout_accept",
+        "duration": "PT5M",
+        "interrupting": true
+      },
+      {
+        "id": "checkout_expired",
+        "label": "Quote истёк; заказа нет",
+        "kind": "end",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "checkout_verify",
+        "label": "Проверить версию и однократность",
+        "kind": "rule",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "checkout_valid",
+        "label": "Quote ещё действителен?",
+        "kind": "xor",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "checkout_save",
+        "label": "Commit заказа, снимков, outbox",
+        "kind": "service",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "checkout_reserve",
+        "label": "Создать и проверить резерв",
+        "kind": "call",
+        "col": 3,
+        "row": 3,
+        "called": "reservation"
+      },
+      {
+        "id": "checkout_openpay",
+        "label": "Открыть оплату",
+        "kind": "send",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "checkout_ok",
+        "label": "RESERVED / UNPAID",
+        "kind": "end",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "checkout_reject",
+        "label": "Сохранить отказ; корзину оставить",
+        "kind": "service",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "checkout_bad",
+        "label": "Нужен новый расчёт",
+        "kind": "end",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "checkout_quote_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 2,
+        "row": 1,
+        "attached": "checkout_quote"
+      },
+      {
+        "id": "checkout_reserve_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 3,
+        "attached": "checkout_reserve"
+      },
+      {
+        "id": "checkout_sla",
+        "label": "Ожидание >5 мин",
+        "kind": "boundary_timer",
+        "col": 3,
+        "row": 3,
+        "attached": "checkout_reserve",
+        "duration": "PT5M",
+        "interrupting": false
+      },
+      {
+        "id": "checkout_sla_incident",
+        "label": "Записать инцидент",
+        "kind": "service",
+        "col": 2,
+        "row": 5
+      },
+      {
+        "id": "checkout_sla_end",
+        "label": "Инцидент учтён",
+        "kind": "end",
+        "col": 3,
+        "row": 5
+      }
+    ],
+    "edges": [
+      {
+        "id": "checkout_Flow_1",
+        "source": "checkout_start",
+        "target": "checkout_key",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_2",
+        "source": "checkout_key",
+        "target": "checkout_repeat",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_3",
+        "source": "checkout_repeat",
+        "target": "checkout_old",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_4",
+        "source": "checkout_old",
+        "target": "checkout_oldend",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_5",
+        "source": "checkout_repeat",
+        "target": "checkout_quote",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "checkout_Flow_6",
+        "source": "checkout_quote",
+        "target": "checkout_offer",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_7",
+        "source": "checkout_offer",
+        "target": "checkout_accept",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_8",
+        "source": "checkout_accept",
+        "target": "checkout_verify",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_9",
+        "source": "checkout_expiry",
+        "target": "checkout_expired",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_10",
+        "source": "checkout_verify",
+        "target": "checkout_valid",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_11",
+        "source": "checkout_valid",
+        "target": "checkout_save",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_12",
+        "source": "checkout_valid",
+        "target": "checkout_reject",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "checkout_Flow_13",
+        "source": "checkout_save",
+        "target": "checkout_reserve",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_14",
+        "source": "checkout_reserve",
+        "target": "checkout_openpay",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_15",
+        "source": "checkout_openpay",
+        "target": "checkout_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_16",
+        "source": "checkout_reject",
+        "target": "checkout_bad",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_17",
+        "source": "checkout_quote_error",
+        "target": "checkout_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_18",
+        "source": "checkout_reserve_error",
+        "target": "checkout_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_19",
+        "source": "checkout_sla",
+        "target": "checkout_sla_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "checkout_Flow_20",
+        "source": "checkout_sla_incident",
+        "target": "checkout_sla_end",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "checkout_MessageFlow_1",
+        "node": "checkout_start",
+        "actor": "buyer",
+        "direction": "in",
+        "label": "Запрос"
+      },
+      {
+        "id": "checkout_MessageFlow_2",
+        "node": "checkout_offer",
+        "actor": "buyer",
+        "direction": "out",
+        "label": "Quote / новая цена"
+      },
+      {
+        "id": "checkout_MessageFlow_3",
+        "node": "checkout_accept",
+        "actor": "buyer",
+        "direction": "in",
+        "label": "POST orders с quoteId"
+      },
+      {
+        "id": "checkout_MessageFlow_4",
+        "node": "checkout_reserve",
+        "actor": "ms",
+        "direction": "out",
+        "label": "customerorder / reserve"
+      }
+    ]
+  },
+  "reservation": {
+    "title": "BP-05. Резервирование",
+    "rows": 6,
+    "actors": [
+      "ms"
+    ],
+    "note": "Один склад на заказ; lock → durable gate → commit → HTTP. Lease не снимает gate. Доказанный отказ без эффекта допускает освобождение; UNKNOWN остаётся в SP-01. Срок оплаты хранится для BP-07.",
+    "nodes": [
+      {
+        "id": "reservation_start",
+        "label": "Принятый заказ",
+        "kind": "start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "reservation_locks",
+        "label": "Lock заказа и stock; gate",
+        "kind": "service",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "reservation_check",
+        "label": "Повторно проверить условия",
+        "kind": "call",
+        "col": 2,
+        "row": 0,
+        "called": "quote-validation"
+      },
+      {
+        "id": "reservation_same",
+        "label": "Условия совпадают со снимком?",
+        "kind": "xor",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "reservation_intent",
+        "label": "Сохранить syncId и frozen body",
+        "kind": "service",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "reservation_create",
+        "label": "Создать customerorder с reserve",
+        "kind": "call",
+        "col": 4,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "reservation_read",
+        "label": "Проверить документ и остаток",
+        "kind": "call",
+        "col": 3,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "reservation_valid",
+        "label": "Резерв подтверждён?",
+        "kind": "xor",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "reservation_active",
+        "label": "Записать ACTIVE; deadline 15 мин",
+        "kind": "service",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "reservation_ok",
+        "label": "Резерв подтверждён",
+        "kind": "end",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "reservation_reconcile",
+        "label": "Сохранить конфликт и gate",
+        "kind": "service",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "reservation_admin",
+        "label": "Разрешить конфликт",
+        "kind": "user",
+        "col": 3,
+        "row": 3
+      },
+      {
+        "id": "reservation_release",
+        "label": "Освободить доказанно неиспользованный gate",
+        "kind": "service",
+        "col": 2,
+        "row": 4
+      },
+      {
+        "id": "reservation_reject",
+        "label": "Резерв не принят",
+        "kind": "error_end",
+        "col": 1,
+        "row": 4
+      },
+      {
+        "id": "reservation_check_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 2,
+        "row": 0,
+        "attached": "reservation_check"
+      },
+      {
+        "id": "reservation_create_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 4,
+        "row": 1,
+        "attached": "reservation_create"
+      },
+      {
+        "id": "reservation_read_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 1,
+        "attached": "reservation_read"
+      },
+      {
+        "id": "reservation_sla",
+        "label": "Ожидание >5 мин",
+        "kind": "boundary_timer",
+        "col": 4,
+        "row": 1,
+        "attached": "reservation_create",
+        "duration": "PT5M",
+        "interrupting": false
+      },
+      {
+        "id": "reservation_sla_incident",
+        "label": "Записать инцидент",
+        "kind": "service",
+        "col": 0,
+        "row": 5
+      },
+      {
+        "id": "reservation_sla_end",
+        "label": "Инцидент учтён",
+        "kind": "end",
+        "col": 1,
+        "row": 5
+      }
+    ],
+    "edges": [
+      {
+        "id": "reservation_Flow_1",
+        "source": "reservation_start",
+        "target": "reservation_locks",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_2",
+        "source": "reservation_locks",
+        "target": "reservation_check",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_3",
+        "source": "reservation_check",
+        "target": "reservation_same",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_4",
+        "source": "reservation_same",
+        "target": "reservation_intent",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_5",
+        "source": "reservation_same",
+        "target": "reservation_release",
+        "label": "Цена / склад изменились",
+        "default": true
+      },
+      {
+        "id": "reservation_Flow_6",
+        "source": "reservation_intent",
+        "target": "reservation_create",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_7",
+        "source": "reservation_create",
+        "target": "reservation_read",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_8",
+        "source": "reservation_read",
+        "target": "reservation_valid",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_9",
+        "source": "reservation_valid",
+        "target": "reservation_active",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_10",
+        "source": "reservation_active",
+        "target": "reservation_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_11",
+        "source": "reservation_valid",
+        "target": "reservation_reconcile",
+        "label": "Конфликт",
+        "default": true
+      },
+      {
+        "id": "reservation_Flow_12",
+        "source": "reservation_reconcile",
+        "target": "reservation_admin",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_13",
+        "source": "reservation_admin",
+        "target": "reservation_read",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_14",
+        "source": "reservation_release",
+        "target": "reservation_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_15",
+        "source": "reservation_check_error",
+        "target": "reservation_release",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_16",
+        "source": "reservation_create_error",
+        "target": "reservation_release",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_17",
+        "source": "reservation_read_error",
+        "target": "reservation_reconcile",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_18",
+        "source": "reservation_sla",
+        "target": "reservation_sla_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "reservation_Flow_19",
+        "source": "reservation_sla_incident",
+        "target": "reservation_sla_end",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "reservation_MessageFlow_1",
+        "node": "reservation_create",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST customerorder"
+      },
+      {
+        "id": "reservation_MessageFlow_2",
+        "node": "reservation_read",
+        "actor": "ms",
+        "direction": "out",
+        "label": "GET документа / stock"
+      },
+      {
+        "id": "reservation_MessageFlow_3",
+        "node": "reservation_read",
+        "actor": "ms",
+        "direction": "in",
+        "label": "Проверенный резерв"
+      }
+    ]
+  },
+  "payment": {
+    "title": "BP-04. Оплата",
+    "rows": 6,
+    "actors": [
+      "buyer",
+      "payment",
+      "ms"
+    ],
+    "note": "Одна активная оплата; сумма только из снимка RUB. Подтверждённые деньги сохраняются независимо от paymentin. Late success при отмене компенсируется через BP-07. Нет доверия browser callback.",
+    "nodes": [
+      {
+        "id": "payment_start",
+        "label": "Запрос оплаты",
+        "kind": "message_start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "payment_rules",
+        "label": "Резерв, срок и отсутствие дубля",
+        "kind": "rule",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "payment_allowed",
+        "label": "Оплата разрешена?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "payment_intent",
+        "label": "Commit payment и постоянного id",
+        "kind": "service",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "payment_charge",
+        "label": "Получить результат оплаты",
+        "kind": "call",
+        "col": 4,
+        "row": 0,
+        "called": "external-operation"
+      },
+      {
+        "id": "payment_money",
+        "label": "Записать денежный успех",
+        "kind": "service",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "payment_cancel",
+        "label": "Отмена уже начата?",
+        "kind": "xor",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "payment_compensate",
+        "label": "Завершить отмену и refund",
+        "kind": "call",
+        "col": 2,
+        "row": 1,
+        "called": "cancellation"
+      },
+      {
+        "id": "payment_compend",
+        "label": "Компенсация подтверждена",
+        "kind": "end",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "payment_book",
+        "label": "Создать и проверить paymentin",
+        "kind": "call",
+        "col": 3,
+        "row": 2,
+        "called": "external-operation"
+      },
+      {
+        "id": "payment_paid",
+        "label": "Разрешить комплектацию",
+        "kind": "service",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "payment_ok",
+        "label": "PAID; учёт подтверждён",
+        "kind": "end",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "payment_decline",
+        "label": "Сохранить доказанный отказ",
+        "kind": "service",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "payment_bad",
+        "label": "Оплата не выполнена",
+        "kind": "end",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "id": "payment_incident",
+        "label": "Зафиксировать долг учёта",
+        "kind": "service",
+        "col": 3,
+        "row": 4
+      },
+      {
+        "id": "payment_admin",
+        "label": "Создать согласованное исправление",
+        "kind": "user",
+        "col": 2,
+        "row": 4
+      },
+      {
+        "id": "payment_charge_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 4,
+        "row": 0,
+        "attached": "payment_charge"
+      },
+      {
+        "id": "payment_book_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 2,
+        "attached": "payment_book"
+      },
+      {
+        "id": "payment_cancel_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 2,
+        "row": 1,
+        "attached": "payment_compensate"
+      },
+      {
+        "id": "payment_sla",
+        "label": "Ожидание >5 мин",
+        "kind": "boundary_timer",
+        "col": 4,
+        "row": 0,
+        "attached": "payment_charge",
+        "duration": "PT5M",
+        "interrupting": false
+      },
+      {
+        "id": "payment_sla_incident",
+        "label": "Записать инцидент",
+        "kind": "service",
+        "col": 0,
+        "row": 5
+      },
+      {
+        "id": "payment_sla_end",
+        "label": "Инцидент учтён",
+        "kind": "end",
+        "col": 1,
+        "row": 5
+      },
+      {
+        "id": "payment_cancel_admin",
+        "label": "Разрешить компенсацию",
+        "kind": "user",
+        "col": 0,
+        "row": 4
+      }
+    ],
+    "edges": [
+      {
+        "id": "payment_Flow_1",
+        "source": "payment_start",
+        "target": "payment_rules",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_2",
+        "source": "payment_rules",
+        "target": "payment_allowed",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_3",
+        "source": "payment_allowed",
+        "target": "payment_intent",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_4",
+        "source": "payment_allowed",
+        "target": "payment_decline",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "payment_Flow_5",
+        "source": "payment_intent",
+        "target": "payment_charge",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_6",
+        "source": "payment_charge",
+        "target": "payment_money",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_7",
+        "source": "payment_money",
+        "target": "payment_cancel",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_8",
+        "source": "payment_cancel",
+        "target": "payment_compensate",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_9",
+        "source": "payment_compensate",
+        "target": "payment_compend",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_10",
+        "source": "payment_cancel",
+        "target": "payment_book",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "payment_Flow_11",
+        "source": "payment_book",
+        "target": "payment_paid",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_12",
+        "source": "payment_paid",
+        "target": "payment_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_13",
+        "source": "payment_decline",
+        "target": "payment_bad",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_14",
+        "source": "payment_charge_error",
+        "target": "payment_decline",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_15",
+        "source": "payment_book_error",
+        "target": "payment_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_16",
+        "source": "payment_cancel_error",
+        "target": "payment_cancel_admin",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_17",
+        "source": "payment_incident",
+        "target": "payment_admin",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_18",
+        "source": "payment_admin",
+        "target": "payment_book",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_19",
+        "source": "payment_sla",
+        "target": "payment_sla_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_20",
+        "source": "payment_sla_incident",
+        "target": "payment_sla_end",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "payment_Flow_21",
+        "source": "payment_cancel_admin",
+        "target": "payment_compensate",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "payment_MessageFlow_1",
+        "node": "payment_start",
+        "actor": "buyer",
+        "direction": "in",
+        "label": "Команда"
+      },
+      {
+        "id": "payment_MessageFlow_2",
+        "node": "payment_charge",
+        "actor": "payment",
+        "direction": "out",
+        "label": "PUT / GET payments"
+      },
+      {
+        "id": "payment_MessageFlow_3",
+        "node": "payment_charge",
+        "actor": "payment",
+        "direction": "in",
+        "label": "Серверный результат"
+      },
+      {
+        "id": "payment_MessageFlow_4",
+        "node": "payment_book",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST / GET paymentin"
+      }
+    ]
+  },
+  "shipment": {
+    "title": "BP-06. Комплектация и отгрузка",
+    "rows": 6,
+    "actors": [
+      "admin",
+      "ms"
+    ],
+    "note": "Доступное количество исключает отменённое и закреплённое. Отгрузка только после денег и paymentin. Подтверждение demand не равно handover. Частичная отгрузка не закрывает оставшееся количество.",
+    "nodes": [
+      {
+        "id": "shipment_start",
+        "label": "Команда администратора",
+        "kind": "message_start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "shipment_rules",
+        "label": "Проверить оплату и количества",
+        "kind": "rule",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "shipment_allowed",
+        "label": "Исполнение разрешено?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "shipment_claim",
+        "label": "Commit shipment_items и outbox",
+        "kind": "service",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "shipment_pick",
+        "label": "Скомплектовать выбранное количество",
+        "kind": "user",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "shipment_template",
+        "label": "Получить шаблон demand/new",
+        "kind": "call",
+        "col": 4,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "shipment_create",
+        "label": "Создать и проверить demand",
+        "kind": "call",
+        "col": 3,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "shipment_confirmed",
+        "label": "Записать CONFIRMED и количества",
+        "kind": "service",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "shipment_handover",
+        "label": "Подтвердить передачу товара",
+        "kind": "user",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "shipment_save",
+        "label": "Записать HANDED_OVER",
+        "kind": "service",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "shipment_all",
+        "label": "Всё неотменённое передано?",
+        "kind": "xor",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "id": "shipment_complete",
+        "label": "Записать COMPLETED",
+        "kind": "service",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "shipment_partial",
+        "label": "Сохранить частичное исполнение",
+        "kind": "service",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "id": "shipment_ok",
+        "label": "Исполнение сохранено",
+        "kind": "end",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "shipment_reject",
+        "label": "Снять доказанно отвергнутое закрепление",
+        "kind": "service",
+        "col": 4,
+        "row": 3
+      },
+      {
+        "id": "shipment_bad",
+        "label": "Отгрузка не создана",
+        "kind": "end",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "shipment_template_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 4,
+        "row": 1,
+        "attached": "shipment_template"
+      },
+      {
+        "id": "shipment_create_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 1,
+        "attached": "shipment_create"
+      },
+      {
+        "id": "shipment_sla",
+        "label": "Ожидание >5 мин",
+        "kind": "boundary_timer",
+        "col": 3,
+        "row": 1,
+        "attached": "shipment_create",
+        "duration": "PT5M",
+        "interrupting": false
+      },
+      {
+        "id": "shipment_sla_incident",
+        "label": "Записать инцидент",
+        "kind": "service",
+        "col": 0,
+        "row": 5
+      },
+      {
+        "id": "shipment_sla_end",
+        "label": "Инцидент учтён",
+        "kind": "end",
+        "col": 1,
+        "row": 5
+      }
+    ],
+    "edges": [
+      {
+        "id": "shipment_Flow_1",
+        "source": "shipment_start",
+        "target": "shipment_rules",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_2",
+        "source": "shipment_rules",
+        "target": "shipment_allowed",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_3",
+        "source": "shipment_allowed",
+        "target": "shipment_claim",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_4",
+        "source": "shipment_allowed",
+        "target": "shipment_bad",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "shipment_Flow_5",
+        "source": "shipment_claim",
+        "target": "shipment_pick",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_6",
+        "source": "shipment_pick",
+        "target": "shipment_template",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_7",
+        "source": "shipment_template",
+        "target": "shipment_create",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_8",
+        "source": "shipment_create",
+        "target": "shipment_confirmed",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_9",
+        "source": "shipment_confirmed",
+        "target": "shipment_handover",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_10",
+        "source": "shipment_handover",
+        "target": "shipment_save",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_11",
+        "source": "shipment_save",
+        "target": "shipment_all",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_12",
+        "source": "shipment_all",
+        "target": "shipment_complete",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_13",
+        "source": "shipment_all",
+        "target": "shipment_partial",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "shipment_Flow_14",
+        "source": "shipment_complete",
+        "target": "shipment_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_15",
+        "source": "shipment_partial",
+        "target": "shipment_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_16",
+        "source": "shipment_reject",
+        "target": "shipment_bad",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_17",
+        "source": "shipment_template_error",
+        "target": "shipment_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_18",
+        "source": "shipment_create_error",
+        "target": "shipment_reject",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_19",
+        "source": "shipment_sla",
+        "target": "shipment_sla_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "shipment_Flow_20",
+        "source": "shipment_sla_incident",
+        "target": "shipment_sla_end",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "shipment_MessageFlow_1",
+        "node": "shipment_start",
+        "actor": "admin",
+        "direction": "in",
+        "label": "Позиции / количество"
+      },
+      {
+        "id": "shipment_MessageFlow_2",
+        "node": "shipment_create",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST / GET demand"
+      },
+      {
+        "id": "shipment_MessageFlow_3",
+        "node": "shipment_create",
+        "actor": "ms",
+        "direction": "in",
+        "label": "Проведённая отгрузка"
+      }
+    ]
+  },
+  "cancellation": {
+    "title": "BP-07. Отмена неисполненного остатка",
+    "rows": 5,
+    "actors": [
+      "buyer",
+      "payment",
+      "ms"
+    ],
+    "note": "Отмена по запросу либо истечению срока 15 мин. Неизвестные деньги/отгрузки выясняются до освобождения. Выполненное количество не отменяется. Refund — существующее денежное обязательство, не новая покупка.",
+    "nodes": [
+      {
+        "id": "cancellation_start",
+        "label": "Принятая команда / компенсация",
+        "kind": "start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "cancellation_timer",
+        "label": "Проверка срока раз в минуту",
+        "kind": "timer_start",
+        "col": 0,
+        "row": 1,
+        "cycle": "R/PT1M"
+      },
+      {
+        "id": "cancellation_select",
+        "label": "Найти запрос / истёкший заказ",
+        "kind": "service",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "cancellation_found",
+        "label": "Есть основание?",
+        "kind": "xor",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "cancellation_none",
+        "label": "Изменений нет",
+        "kind": "end",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "cancellation_lock",
+        "label": "Lock заказа; проверить остаток",
+        "kind": "rule",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "cancellation_reconcile",
+        "label": "Выяснить деньги и отгрузки",
+        "kind": "call",
+        "col": 3,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "cancellation_qty",
+        "label": "Есть неисполненное?",
+        "kind": "xor",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "cancellation_intent",
+        "label": "Закрепить отменяемые позиции",
+        "kind": "service",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "cancellation_release",
+        "label": "Подтвердить снятие резерва",
+        "kind": "call",
+        "col": 3,
+        "row": 2,
+        "called": "external-operation"
+      },
+      {
+        "id": "cancellation_money",
+        "label": "Нужно вернуть деньги?",
+        "kind": "xor",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "cancellation_refund",
+        "label": "Выполнить прежнее обязательство refund",
+        "kind": "call",
+        "col": 1,
+        "row": 2,
+        "called": "external-operation"
+      },
+      {
+        "id": "cancellation_book",
+        "label": "Создать и проверить paymentout",
+        "kind": "call",
+        "col": 1,
+        "row": 3,
+        "called": "external-operation"
+      },
+      {
+        "id": "cancellation_save",
+        "label": "Сохранить итог отмены и историю",
+        "kind": "service",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "id": "cancellation_ok",
+        "label": "Отмена остатка подтверждена",
+        "kind": "end",
+        "col": 3,
+        "row": 3
+      },
+      {
+        "id": "cancellation_incident",
+        "label": "Сохранить gate / долг; инцидент",
+        "kind": "service",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "id": "cancellation_admin",
+        "label": "Разрешить конфликт и продолжить",
+        "kind": "user",
+        "col": 3,
+        "row": 4
+      },
+      {
+        "id": "cancellation_reconcile_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 1,
+        "attached": "cancellation_reconcile"
+      },
+      {
+        "id": "cancellation_release_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 3,
+        "row": 2,
+        "attached": "cancellation_release"
+      },
+      {
+        "id": "cancellation_refund_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 1,
+        "row": 2,
+        "attached": "cancellation_refund"
+      },
+      {
+        "id": "cancellation_book_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 1,
+        "row": 3,
+        "attached": "cancellation_book"
+      },
+      {
+        "id": "cancellation_resume",
+        "label": "Какой шаг продолжить?",
+        "kind": "xor",
+        "col": 2,
+        "row": 4
+      }
+    ],
+    "edges": [
+      {
+        "id": "cancellation_Flow_1",
+        "source": "cancellation_start",
+        "target": "cancellation_select",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_2",
+        "source": "cancellation_timer",
+        "target": "cancellation_select",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_3",
+        "source": "cancellation_select",
+        "target": "cancellation_found",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_4",
+        "source": "cancellation_found",
+        "target": "cancellation_none",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "cancellation_Flow_5",
+        "source": "cancellation_found",
+        "target": "cancellation_lock",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_6",
+        "source": "cancellation_lock",
+        "target": "cancellation_reconcile",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_7",
+        "source": "cancellation_reconcile",
+        "target": "cancellation_qty",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_8",
+        "source": "cancellation_qty",
+        "target": "cancellation_none",
+        "label": "Нет; возврат отдельно",
+        "default": true
+      },
+      {
+        "id": "cancellation_Flow_9",
+        "source": "cancellation_qty",
+        "target": "cancellation_intent",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_10",
+        "source": "cancellation_intent",
+        "target": "cancellation_release",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_11",
+        "source": "cancellation_release",
+        "target": "cancellation_money",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_12",
+        "source": "cancellation_money",
+        "target": "cancellation_refund",
+        "label": "Оплаченная часть",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_13",
+        "source": "cancellation_refund",
+        "target": "cancellation_book",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_14",
+        "source": "cancellation_book",
+        "target": "cancellation_save",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_15",
+        "source": "cancellation_money",
+        "target": "cancellation_save",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "cancellation_Flow_16",
+        "source": "cancellation_save",
+        "target": "cancellation_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_17",
+        "source": "cancellation_reconcile_error",
+        "target": "cancellation_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_18",
+        "source": "cancellation_release_error",
+        "target": "cancellation_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_19",
+        "source": "cancellation_refund_error",
+        "target": "cancellation_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_20",
+        "source": "cancellation_book_error",
+        "target": "cancellation_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_21",
+        "source": "cancellation_incident",
+        "target": "cancellation_admin",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_22",
+        "source": "cancellation_admin",
+        "target": "cancellation_resume",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_23",
+        "source": "cancellation_resume",
+        "target": "cancellation_reconcile",
+        "label": "Сверка",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_24",
+        "source": "cancellation_resume",
+        "target": "cancellation_release",
+        "label": "Резерв",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_25",
+        "source": "cancellation_resume",
+        "target": "cancellation_refund",
+        "label": "Деньги",
+        "default": false
+      },
+      {
+        "id": "cancellation_Flow_26",
+        "source": "cancellation_resume",
+        "target": "cancellation_book",
+        "label": "Только учёт",
+        "default": true
+      }
+    ],
+    "messages": [
+      {
+        "id": "cancellation_MessageFlow_1",
+        "node": "cancellation_select",
+        "actor": "buyer",
+        "direction": "in",
+        "label": "Отмена"
+      },
+      {
+        "id": "cancellation_MessageFlow_2",
+        "node": "cancellation_release",
+        "actor": "ms",
+        "direction": "out",
+        "label": "PUT customerorder"
+      },
+      {
+        "id": "cancellation_MessageFlow_3",
+        "node": "cancellation_refund",
+        "actor": "payment",
+        "direction": "out",
+        "label": "PUT / GET refunds"
+      },
+      {
+        "id": "cancellation_MessageFlow_4",
+        "node": "cancellation_book",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST / GET paymentout"
+      }
+    ]
+  },
+  "return": {
+    "title": "BP-08. Частичный возврат товара и денег",
+    "rows": 6,
+    "actors": [
+      "buyer",
+      "payment",
+      "ms"
+    ],
+    "note": "Одна заявка относится к одной переданной отгрузке. Количества учитывают одобренные обязательства; refund ограничен исходной оплатой. Приём товара не откатывается из-за сбоя возврата денег.",
+    "nodes": [
+      {
+        "id": "return_start",
+        "label": "Заявка покупателя",
+        "kind": "message_start",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "return_rules",
+        "label": "Проверить shipment и доступный возврат",
+        "kind": "rule",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "return_decision",
+        "label": "Рассмотреть заявку",
+        "kind": "user",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "return_approved",
+        "label": "Заявка одобрена?",
+        "kind": "xor",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "return_reject",
+        "label": "Записать отказ без движений",
+        "kind": "service",
+        "col": 4,
+        "row": 0
+      },
+      {
+        "id": "return_bad",
+        "label": "Заявка отклонена",
+        "kind": "end",
+        "col": 4,
+        "row": 1
+      },
+      {
+        "id": "return_claim",
+        "label": "Закрепить одобренное количество",
+        "kind": "service",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "return_receipt",
+        "label": "Принять фактическое количество",
+        "kind": "user",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "return_stock",
+        "label": "Создать и проверить salesreturn",
+        "kind": "call",
+        "col": 1,
+        "row": 1,
+        "called": "external-operation"
+      },
+      {
+        "id": "return_obligation",
+        "label": "STOCK_CONFIRMED; сохранить refund",
+        "kind": "service",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "id": "return_refund",
+        "label": "Вернуть сумму принятой части",
+        "kind": "call",
+        "col": 1,
+        "row": 2,
+        "called": "external-operation"
+      },
+      {
+        "id": "return_book",
+        "label": "Создать и проверить paymentout",
+        "kind": "call",
+        "col": 2,
+        "row": 2,
+        "called": "external-operation"
+      },
+      {
+        "id": "return_save",
+        "label": "Закрыть заявку; сохранить историю",
+        "kind": "service",
+        "col": 3,
+        "row": 2
+      },
+      {
+        "id": "return_ok",
+        "label": "Товар и деньги подтверждены",
+        "kind": "end",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "return_incident",
+        "label": "Сохранить подтверждённое; инцидент",
+        "kind": "service",
+        "col": 2,
+        "row": 4
+      },
+      {
+        "id": "return_admin",
+        "label": "Уточнить исход / исправить причину",
+        "kind": "user",
+        "col": 3,
+        "row": 4
+      },
+      {
+        "id": "return_resume",
+        "label": "Какой шаг не подтверждён?",
+        "kind": "xor",
+        "col": 1,
+        "row": 4
+      },
+      {
+        "id": "return_stock_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 1,
+        "row": 1,
+        "attached": "return_stock"
+      },
+      {
+        "id": "return_refund_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 1,
+        "row": 2,
+        "attached": "return_refund"
+      },
+      {
+        "id": "return_book_error",
+        "label": "Ошибка",
+        "kind": "boundary_error",
+        "col": 2,
+        "row": 2,
+        "attached": "return_book"
+      },
+      {
+        "id": "return_sla",
+        "label": "Ожидание >5 мин",
+        "kind": "boundary_timer",
+        "col": 1,
+        "row": 2,
+        "attached": "return_refund",
+        "duration": "PT5M",
+        "interrupting": false
+      },
+      {
+        "id": "return_sla_incident",
+        "label": "Записать инцидент",
+        "kind": "service",
+        "col": 0,
+        "row": 5
+      },
+      {
+        "id": "return_sla_end",
+        "label": "Инцидент учтён",
+        "kind": "end",
+        "col": 1,
+        "row": 5
+      }
+    ],
+    "edges": [
+      {
+        "id": "return_Flow_1",
+        "source": "return_start",
+        "target": "return_rules",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_2",
+        "source": "return_rules",
+        "target": "return_decision",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_3",
+        "source": "return_decision",
+        "target": "return_approved",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_4",
+        "source": "return_approved",
+        "target": "return_reject",
+        "label": "Нет",
+        "default": true
+      },
+      {
+        "id": "return_Flow_5",
+        "source": "return_reject",
+        "target": "return_bad",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_6",
+        "source": "return_approved",
+        "target": "return_claim",
+        "label": "Да",
+        "default": false
+      },
+      {
+        "id": "return_Flow_7",
+        "source": "return_claim",
+        "target": "return_receipt",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_8",
+        "source": "return_receipt",
+        "target": "return_stock",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_9",
+        "source": "return_stock",
+        "target": "return_obligation",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_10",
+        "source": "return_obligation",
+        "target": "return_refund",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_11",
+        "source": "return_refund",
+        "target": "return_book",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_12",
+        "source": "return_book",
+        "target": "return_save",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_13",
+        "source": "return_save",
+        "target": "return_ok",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_14",
+        "source": "return_stock_error",
+        "target": "return_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_15",
+        "source": "return_refund_error",
+        "target": "return_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_16",
+        "source": "return_book_error",
+        "target": "return_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_17",
+        "source": "return_incident",
+        "target": "return_admin",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_18",
+        "source": "return_admin",
+        "target": "return_resume",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_19",
+        "source": "return_resume",
+        "target": "return_stock",
+        "label": "Товар",
+        "default": false
+      },
+      {
+        "id": "return_Flow_20",
+        "source": "return_resume",
+        "target": "return_refund",
+        "label": "Деньги",
+        "default": false
+      },
+      {
+        "id": "return_Flow_21",
+        "source": "return_resume",
+        "target": "return_book",
+        "label": "Только учёт",
+        "default": true
+      },
+      {
+        "id": "return_Flow_22",
+        "source": "return_sla",
+        "target": "return_sla_incident",
+        "label": "",
+        "default": false
+      },
+      {
+        "id": "return_Flow_23",
+        "source": "return_sla_incident",
+        "target": "return_sla_end",
+        "label": "",
+        "default": false
+      }
+    ],
+    "messages": [
+      {
+        "id": "return_MessageFlow_1",
+        "node": "return_start",
+        "actor": "buyer",
+        "direction": "in",
+        "label": "shipmentId / позиции"
+      },
+      {
+        "id": "return_MessageFlow_2",
+        "node": "return_stock",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST / GET salesreturn"
+      },
+      {
+        "id": "return_MessageFlow_3",
+        "node": "return_refund",
+        "actor": "payment",
+        "direction": "out",
+        "label": "PUT / GET refunds"
+      },
+      {
+        "id": "return_MessageFlow_4",
+        "node": "return_book",
+        "actor": "ms",
+        "direction": "out",
+        "label": "POST / GET paymentout"
+      }
+    ]
+  }
+}

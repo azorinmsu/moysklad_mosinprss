@@ -1,0 +1,175 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="29.0.0" agent="Task9 BPMN 2.0">
+  <diagram id="quote-validation" name="SP-02. Проверка предложения">
+    <mxGraphModel dx="1280" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1280" pageHeight="810" math="0" shadow="0" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="quote-validation_title" value="SP-02. Проверка предложения" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#172c42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_Pool_shop" value="Магазин · API, фоновые операции и сотрудники" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#405367;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="980" height="545" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_Pool_ms" value="МойСклад" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="180" width="140" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_start" value="Запрос проверки" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=standard;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="110" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_fork" value="Запустить проверки" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=parallel;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="280" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_prices" value="Актуальная цена каждой позиции" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;isLoopMultiSeq=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="420" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_stock" value="Свежий freeStock по складам" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=abstract;spacingLeft=6;spacingRight=6;bpmnShapeType=call;isLoopSub=1;strokeWidth=1.5;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="240" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_join" value="Дождаться обоих" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=parallel;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="460" y="165" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_rules" value="Проверить ассортимент и склад" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=businessRule;spacingLeft=6;spacingRight=6;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="600" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_valid" value="Условия пригодны?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="640" y="285" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_ready" value="Предложение проверено" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="830" y="290" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_reject" value="Цена / наличие недопустимы" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="470" y="410" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_prices_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="537" y="92" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_stock_error" value="Ошибка" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="quote-validation_Pool_shop">
+          <mxGeometry x="357" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_Flow_1" source="quote-validation_start" target="quote-validation_fork" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_2" source="quote-validation_fork" target="quote-validation_prices" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340.0" y="70.0" />
+              <mxPoint x="340.0" y="80.0" />
+              <mxPoint x="400.0" y="80.0" />
+              <mxPoint x="400.0" y="75.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_3" source="quote-validation_fork" target="quote-validation_stock" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="70.0" />
+              <mxPoint x="220.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_4" source="quote-validation_prices" target="quote-validation_join" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490.0" y="150.0" />
+              <mxPoint x="485.0" y="150.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_5" source="quote-validation_stock" target="quote-validation_join" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="195.0" />
+              <mxPoint x="400.0" y="190.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_6" source="quote-validation_join" target="quote-validation_rules" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520.0" y="190.0" />
+              <mxPoint x="520.0" y="200.0" />
+              <mxPoint x="580.0" y="200.0" />
+              <mxPoint x="580.0" y="195.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_7" source="quote-validation_rules" target="quote-validation_valid" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="670.0" y="270.0" />
+              <mxPoint x="665.0" y="270.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_8" source="quote-validation_valid" target="quote-validation_ready" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <Array as="points" />
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_9" source="quote-validation_valid" target="quote-validation_reject" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.4" y="0">
+            <Array as="points">
+              <mxPoint x="490.0" y="310.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_10" source="quote-validation_prices_error" target="quote-validation_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590.0" y="110.0" />
+              <mxPoint x="590.0" y="430.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_Flow_11" source="quote-validation_stock_error" target="quote-validation_reject" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="quote-validation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410.0" y="230.0" />
+              <mxPoint x="410.0" y="430.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_MessageFlow_1" source="quote-validation_prices" target="quote-validation_Pool_ms" value="GET product / variant" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.3235294117647059;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=126;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <Array as="points">
+              <mxPoint x="620" y="235.0" />
+              <mxPoint x="620" y="240" />
+              <mxPoint x="1060" y="240" />
+              <mxPoint x="1060" y="235.0" />
+            </Array>
+            <mxPoint x="71.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_MessageFlow_2" source="quote-validation_stock" target="quote-validation_Pool_ms" value="GET bystore/current" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=114;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.32432432432432434" y="0">
+            <Array as="points">
+              <mxPoint x="440" y="355.0" />
+              <mxPoint x="440" y="310" />
+              <mxPoint x="560" y="310" />
+              <mxPoint x="560" y="320" />
+              <mxPoint x="630" y="320" />
+              <mxPoint x="630" y="310" />
+              <mxPoint x="1060" y="310" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="65.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quote-validation_legend" value="BPMN 2.0 · сплошная стрелка — sequence flow внутри пула; пунктир — message flow между участниками.&#10;Толстая рамка и + — вызов подпроцесса; событие на границе — обработчик ошибки / таймера." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="40" y="730" width="1160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_note_bracket" value="" style="shape=mxgraph.flowchart.annotation_2;html=1;strokeColor=#8a96a5;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="795" width="22" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="quote-validation_note" value="Чтения выполняются параллельно в пределах общей квоты. N позиций цены — последовательный multi-instance; резерв не создаётся. Результат включает один склад, цену и время наблюдения." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="72" y="795" width="1125" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

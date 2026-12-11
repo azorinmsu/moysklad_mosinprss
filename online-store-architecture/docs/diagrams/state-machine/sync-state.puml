@@ -1,0 +1,48 @@
+@startuml
+title Task9 — Одна внешняя операция
+hide empty description
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam dpi 150
+skinparam state {
+  BackgroundColor #F3F7FC
+  BorderColor #496585
+  FontColor #182D44
+}
+skinparam ArrowColor #53677B
+top to bottom direction
+
+state "Операция сохранена\nNEW" as NEW
+state "Выполняется запрос\nIN_PROGRESS" as IN_PROGRESS
+state "Исход неизвестен\nUNKNOWN" as UNKNOWN
+state "Результат подтверждён\nCONFIRMED" as CONFIRMED
+state "Подтверждён отказ\nREJECTED" as REJECTED
+state "Требуется вмешательство\nNEEDS_REVIEW" as NEEDS_REVIEW
+
+[*] --> NEW
+NEW --> IN_PROGRESS : X01 · Захват задания
+IN_PROGRESS --> CONFIRMED : X02 · Результат проверен
+IN_PROGRESS --> REJECTED : X03 · Подтверждён бизнес-отказ
+IN_PROGRESS --> UNKNOWN : X04 · Таймаут / lease истёк
+IN_PROGRESS --> NEW : X05 · Повторяемый отказ до эффекта
+UNKNOWN --> CONFIRMED : X06 · Найден исходный результат
+UNKNOWN --> IN_PROGRESS : X07 · Безопасное восстановление
+UNKNOWN --> REJECTED : X08 · Отказ доказан
+UNKNOWN --> NEEDS_REVIEW : X09 · Исход нельзя установить
+IN_PROGRESS --> NEEDS_REVIEW : X10 · Несовпадение / доступ запрещён
+NEEDS_REVIEW --> UNKNOWN : X11 · Продолжить сверку
+NEEDS_REVIEW --> NEW : X12 · Разрешён повтор без эффекта
+CONFIRMED --> [*]
+REJECTED --> [*]
+
+legend bottom
+NEW / IN_PROGRESS / UNKNOWN / CONFIRMED / REJECTED / NEEDS_REVIEW — ADR-007.
+Lease исполнителя не равен бизнес-gate.
+5 мин без завершения — инцидент, не автоматический REJECTED.
+Компенсация — новая связанная операция с собственным автоматом.
+endlegend
+@enduml

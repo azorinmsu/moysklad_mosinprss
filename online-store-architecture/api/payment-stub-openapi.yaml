@@ -1,0 +1,385 @@
+openapi: 3.1.0
+info:
+  title: Task9 Internal Payment Stub API
+  version: 1.0.0
+  description: 'Проектный server-to-server контракт платёжной заглушки, не реализация. Только закрытая сеть backend;
+    X-Payment-Token хранится вне Git/браузера. Все суммы — десятичные строки в рублях, BigDecimal, RUB. PUT сохраняет
+    намерение и исход атомарно; повтор одного UUID не списывает/не возвращает деньги повторно. Другая сумма или
+    иной исходный paymentId под тем же ключом дают409. GET возвращает сохранённый результат. Долговечные ключи хранятся
+    на срок истории, неизвестный результат не очищается по TTL. Возвраты сериализуются по исходной оплате: успешные
+    и активные обязательства суммарно не превышают её сумму. DECLINED не означает списания. Исход успешной операции
+    не переписывается. Таймаут магазина требует GET/того же PUT с неизменным телом. Callback и браузерный success
+    endpoint первой версии не вводятся. Для mock допускается HTTP в изолированной сети; за её пределами нужен HTTPS.
+    Примеры не являются реальными платёжными реквизитами.'
+servers:
+- url: http://payment-stub:8090/internal
+security:
+- PaymentSecret: []
+paths:
+  /payments/{operationId}:
+    parameters:
+    - name: operationId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    put:
+      operationId: put_payments
+      summary: Идемпотентно выполнить оплату
+      responses:
+        '200':
+          description: Сохранённое состояние исходной операции; PENDING ещё не означает успех.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                status: SUCCEEDED
+                amount: '399.80'
+                currency: RUB
+                updatedAt: '2026-12-07T18:00:00Z'
+        '400':
+          description: Неверная структура
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '401':
+          description: Неверный серверный секрет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '409':
+          description: Тот же UUID с другим телом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '422':
+          description: Сумма <=0, оплата не подтверждена либо возврат превышает доступный денежный лимит
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '503':
+          description: Временный сбой; исход уточняется по прежнему UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+      description: Постоянный UUID операции назначен магазином до первого вызова. То же тело под тем же UUID возвращает
+        прежний результат, другое тело —409. Результат долговечен; серверная проверка не зависит от браузера.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            example:
+              orderReference: 10000000-0000-4000-8000-000000000001
+              amount: '399.80'
+              currency: RUB
+    get:
+      operationId: get_payments
+      summary: Получить результат оплату
+      responses:
+        '200':
+          description: Сохранённое состояние исходной операции; PENDING ещё не означает успех.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                status: SUCCEEDED
+                amount: '399.80'
+                currency: RUB
+                updatedAt: '2026-12-07T18:00:00Z'
+        '401':
+          description: Неверный серверный секрет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '404':
+          description: UUID не найден; не заменять неизвестный внешний результат новой операцией без безопасного
+            PUT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '503':
+          description: Временный сбой; исход уточняется по прежнему UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+      description: Постоянный UUID операции назначен магазином до первого вызова. То же тело под тем же UUID возвращает
+        прежний результат, другое тело —409. Результат долговечен; серверная проверка не зависит от браузера.
+  /refunds/{operationId}:
+    parameters:
+    - name: operationId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    put:
+      operationId: put_refunds
+      summary: Идемпотентно выполнить возврат денег
+      responses:
+        '200':
+          description: Сохранённое состояние исходной операции; PENDING ещё не означает успех.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                status: SUCCEEDED
+                amount: '199.90'
+                currency: RUB
+                updatedAt: '2026-12-07T18:00:00Z'
+        '400':
+          description: Неверная структура
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '401':
+          description: Неверный серверный секрет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '409':
+          description: Тот же UUID с другим телом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '422':
+          description: Сумма <=0, оплата не подтверждена либо возврат превышает доступный денежный лимит
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '503':
+          description: Временный сбой; исход уточняется по прежнему UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+      description: Постоянный UUID операции назначен магазином до первого вызова. То же тело под тем же UUID возвращает
+        прежний результат, другое тело —409. Результат долговечен; серверная проверка не зависит от браузера.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+            example:
+              paymentId: 10000000-0000-4000-8000-000000000001
+              amount: '199.90'
+              currency: RUB
+    get:
+      operationId: get_refunds
+      summary: Получить результат возврат денег
+      responses:
+        '200':
+          description: Сохранённое состояние исходной операции; PENDING ещё не означает успех.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                id: 10000000-0000-4000-8000-000000000001
+                status: SUCCEEDED
+                amount: '199.90'
+                currency: RUB
+                updatedAt: '2026-12-07T18:00:00Z'
+        '401':
+          description: Неверный серверный секрет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '404':
+          description: UUID не найден; не заменять неизвестный внешний результат новой операцией без безопасного
+            PUT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+        '503':
+          description: Временный сбой; исход уточняется по прежнему UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_REQUEST_FAILED
+                message: Операция требует проверки
+                correlationId: 10000000-0000-4000-8000-000000000001
+      description: Постоянный UUID операции назначен магазином до первого вызова. То же тело под тем же UUID возвращает
+        прежний результат, другое тело —409. Результат долговечен; серверная проверка не зависит от браузера.
+components:
+  securitySchemes:
+    PaymentSecret:
+      type: apiKey
+      in: header
+      name: X-Payment-Token
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      example: 10000000-0000-4000-8000-000000000001
+    Money:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,16})\.[0-9]{2}$
+      description: Рубли, строка с двумя знаками; BigDecimal, не IEEE-754 number.
+      example: '199.90'
+    Timestamp:
+      type: string
+      format: date-time
+      example: '2026-12-07T18:00:00Z'
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          example: VERSION_CONFLICT
+        message:
+          type: string
+          example: Состояние изменилось. Обновите данные.
+        correlationId:
+          $ref: '#/components/schemas/Id'
+        details:
+          type: object
+          additionalProperties: true
+      required:
+      - code
+      - message
+      - correlationId
+      description: Единая ошибка. details содержит только безопасные локальные данные; raw Remap errors и секреты
+        исключены.
+    PaymentRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        orderReference:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+      required:
+      - orderReference
+      - amount
+      - currency
+    RefundRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        paymentId:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+      required:
+      - paymentId
+      - amount
+      - currency
+    Result:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - PENDING
+          - SUCCEEDED
+          - DECLINED
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - RUB
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - id
+      - status
+      - amount
+      - currency
+      - updatedAt

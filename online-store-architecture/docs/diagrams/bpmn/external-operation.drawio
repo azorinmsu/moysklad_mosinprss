@@ -1,0 +1,347 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="29.0.0" agent="Task9 BPMN 2.0">
+  <diagram id="external-operation" name="SP-01. Устойчивая внешняя операция">
+    <mxGraphModel dx="1280" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1280" pageHeight="1050" math="0" shadow="0" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="external-operation_title" value="SP-01. Устойчивая внешняя операция" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#172c42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_Pool_shop" value="Магазин · API, фоновые операции и сотрудники" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#405367;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="980" height="785" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_Pool_provider" value="Внешний провайдер" style="swimlane;html=1;horizontal=0;startSize=35;collapsible=0;fillColor=#f2f4f7;swimlaneFillColor=#ffffff;strokeColor=#6b7785;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="180" width="140" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_start" value="Сохранённая работа" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=standard;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="110" y="50" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_claim" value="Получить lease / fencing" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="420" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_known" value="Нужна сверка?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="640" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_send" value="Отправить прежнюю команду" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=send;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="780" y="40" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_receive" value="Проверить ответ" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=receive;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="780" y="160" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_timeout" value="10 секунд" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=boundInt;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="788" y="212" width="36" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_unknown" value="Сохранить UNKNOWN" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="780" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_lookup" value="Выяснить прежний исход" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="600" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_result" value="Каков результат?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="460" y="285" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_commit" value="Проверить fencing; сохранить" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="240" y="280" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_ok" value="CONFIRMED" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=general;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="110" y="290" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_reject" value="Доказанный отказ" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=end;symbol=error;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;fillColor=#fff0ee;strokeColor=#a13e37;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="470" y="410" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_age" value="Ожидание &gt;5 мин?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="640" y="405" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_incident" value="Зарегистрировать инцидент" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="780" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_pause" value="Backoff / срок 429" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.event;perimeter=ellipsePerimeter;aspect=fixed;outline=catching;symbol=timer;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="650" y="530" width="40" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_review" value="Нужен оператор?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="460" y="645" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_human" value="Разрешить неоднозначность" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=user;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="240" y="640" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_check" value="Сохранить NEEDS_REVIEW" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.task2;rectStyle=rounded;size=10;taskMarker=service;spacingLeft=6;spacingRight=6;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="60" y="640" width="140" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_done" value="Итог уже сохранён?" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#172c42;strokeColor=#405367;strokeWidth=1.5;fillColor=#ffffff;shape=mxgraph.bpmn.gateway2;perimeter=rhombusPerimeter;outline=none;symbol=none;gwType=exclusive;fillColor=#fff7dd;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=#ffffff;labelWidth=145;labelPerimeter=1;" vertex="1" parent="external-operation_Pool_shop">
+          <mxGeometry x="280" y="45" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_Flow_1" source="external-operation_claim" target="external-operation_known" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="75.0" />
+              <mxPoint x="580.0" y="70.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_2" source="external-operation_known" target="external-operation_lookup" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.18461538461538463" y="0">
+            <Array as="points">
+              <mxPoint x="620.0" y="70.0" />
+              <mxPoint x="620.0" y="90.0" />
+              <mxPoint x="580.0" y="90.0" />
+              <mxPoint x="580.0" y="315.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_3" source="external-operation_known" target="external-operation_send" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="700.0" y="70.0" />
+              <mxPoint x="700.0" y="80.0" />
+              <mxPoint x="760.0" y="80.0" />
+              <mxPoint x="760.0" y="75.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_4" source="external-operation_send" target="external-operation_receive" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_5" source="external-operation_receive" target="external-operation_result" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="195.0" />
+              <mxPoint x="760.0" y="200.0" />
+              <mxPoint x="520.0" y="200.0" />
+              <mxPoint x="520.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_6" source="external-operation_timeout" target="external-operation_unknown" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.0" y="230.0" />
+              <mxPoint x="770.0" y="150.0" />
+              <mxPoint x="940.0" y="150.0" />
+              <mxPoint x="940.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_7" source="external-operation_unknown" target="external-operation_lookup" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_8" source="external-operation_lookup" target="external-operation_result" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.0" y="315.0" />
+              <mxPoint x="580.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_9" source="external-operation_result" target="external-operation_commit" value="Успех" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.05263157894736836" y="0">
+            <Array as="points">
+              <mxPoint x="440.0" y="310.0" />
+              <mxPoint x="440.0" y="320.0" />
+              <mxPoint x="400.0" y="320.0" />
+              <mxPoint x="400.0" y="315.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_10" source="external-operation_commit" target="external-operation_ok" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="315.0" />
+              <mxPoint x="220.0" y="310.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_11" source="external-operation_result" target="external-operation_reject" value="Отказ без эффекта" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=102;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04347826086956519" y="0">
+            <Array as="points">
+              <mxPoint x="410.0" y="310.0" />
+              <mxPoint x="410.0" y="430.0" />
+            </Array>
+            <mxPoint x="-59.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_12" source="external-operation_result" target="external-operation_age" value="Не установлен" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=78;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.12" y="0">
+            <Array as="points">
+              <mxPoint x="560.0" y="310.0" />
+              <mxPoint x="560.0" y="430.0" />
+            </Array>
+            <mxPoint x="47.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_13" source="external-operation_age" target="external-operation_incident" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="700.0" y="430.0" />
+              <mxPoint x="700.0" y="440.0" />
+              <mxPoint x="760.0" y="440.0" />
+              <mxPoint x="760.0" y="435.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_14" source="external-operation_age" target="external-operation_pause" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.5909090909090908" y="0">
+            <Array as="points">
+              <mxPoint x="740.0" y="430.0" />
+              <mxPoint x="740.0" y="520.0" />
+              <mxPoint x="670.0" y="520.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_15" source="external-operation_incident" target="external-operation_pause" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760.0" y="435.0" />
+              <mxPoint x="760.0" y="550.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_16" source="external-operation_pause" target="external-operation_review" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520.0" y="550.0" />
+              <mxPoint x="520.0" y="670.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_17" source="external-operation_review" target="external-operation_lookup" value="Нет" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="0.05617977528089879" y="0">
+            <Array as="points">
+              <mxPoint x="570.0" y="670.0" />
+              <mxPoint x="570.0" y="320.0" />
+              <mxPoint x="580.0" y="320.0" />
+              <mxPoint x="580.0" y="315.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_18" source="external-operation_review" target="external-operation_check" value="Да" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0.5;exitY=0;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.14492753623188404" y="0">
+            <Array as="points">
+              <mxPoint x="485.0" y="630.0" />
+              <mxPoint x="220.0" y="630.0" />
+              <mxPoint x="220.0" y="675.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_19" source="external-operation_check" target="external-operation_human" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220.0" y="675.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_20" source="external-operation_human" target="external-operation_lookup" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400.0" y="675.0" />
+              <mxPoint x="400.0" y="380.0" />
+              <mxPoint x="580.0" y="380.0" />
+              <mxPoint x="580.0" y="315.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_21" source="external-operation_start" target="external-operation_done" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_22" source="external-operation_done" target="external-operation_ok" value="CONFIRMED" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=54;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.16216216216216217" y="0">
+            <Array as="points">
+              <mxPoint x="230.0" y="70.0" />
+              <mxPoint x="230.0" y="280.0" />
+              <mxPoint x="130.0" y="280.0" />
+            </Array>
+            <mxPoint x="35.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_23" source="external-operation_done" target="external-operation_reject" value="REJECTED" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=48;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.09999999999999998" y="0">
+            <Array as="points">
+              <mxPoint x="390.0" y="70.0" />
+              <mxPoint x="390.0" y="400.0" />
+              <mxPoint x="490.0" y="400.0" />
+            </Array>
+            <mxPoint x="32.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_Flow_24" source="external-operation_done" target="external-operation_claim" value="Незавершено" style="edgeStyle=none;rounded=0;html=1;endArrow=blockThin;endFill=1;strokeWidth=1.3;strokeColor=#405367;fontSize=12;labelBackgroundColor=#ffffff;startArrow=dash;startFill=0;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;jettySize=0;labelWidth=66;whiteSpace=wrap;" edge="1" parent="external-operation_Pool_shop">
+          <mxGeometry relative="1" as="geometry" x="-0.04761904761904767" y="0">
+            <Array as="points">
+              <mxPoint x="340.0" y="70.0" />
+              <mxPoint x="340.0" y="80.0" />
+              <mxPoint x="400.0" y="80.0" />
+              <mxPoint x="400.0" y="75.0" />
+            </Array>
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_MessageFlow_1" source="external-operation_send" target="external-operation_Pool_provider" value="Команда с прежним id" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.3235294117647059;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=120;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="0">
+            <Array as="points">
+              <mxPoint x="980" y="235.0" />
+              <mxPoint x="980" y="240" />
+              <mxPoint x="1060" y="240" />
+              <mxPoint x="1060" y="235.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_MessageFlow_2" source="external-operation_Pool_provider" target="external-operation_receive" value="Ответ" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.8529411764705882;entryX=1;entryY=0.5;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=36;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.1875" y="0">
+            <Array as="points">
+              <mxPoint x="1060" y="325.0" />
+              <mxPoint x="1060" y="360" />
+              <mxPoint x="980" y="360" />
+              <mxPoint x="980" y="355.0" />
+            </Array>
+            <mxPoint x="26.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_MessageFlow_3" source="external-operation_lookup" target="external-operation_Pool_provider" value="GET результата" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0.5;exitY=0;entryX=0;entryY=0.8529411764705882;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=84;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.17757009345794383" y="0">
+            <Array as="points">
+              <mxPoint x="710" y="300" />
+              <mxPoint x="1060" y="300" />
+              <mxPoint x="1060" y="325.0" />
+            </Array>
+            <mxPoint x="50.0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_MessageFlow_4" source="external-operation_Pool_provider" target="external-operation_lookup" value="Проверенные факты" style="edgeStyle=none;html=1;dashed=1;dashPattern=6 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#738093;strokeWidth=1.2;fontSize=12;labelBackgroundColor=#ffffff;labelPlacement=auto;exitX=0;exitY=0.8529411764705882;entryX=1;entryY=0.5;jettySize=0;exitPerimeter=0;entryPerimeter=0;rounded=0;labelWidth=102;whiteSpace=wrap;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.2777777777777777" y="0">
+            <Array as="points">
+              <mxPoint x="1060" y="325.0" />
+              <mxPoint x="1060" y="520" />
+              <mxPoint x="800" y="520" />
+              <mxPoint x="800" y="475.0" />
+            </Array>
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="external-operation_legend" value="BPMN 2.0 · сплошная стрелка — sequence flow внутри пула; пунктир — message flow между участниками.&#10;Толстая рамка и + — вызов подпроцесса; событие на границе — обработчик ошибки / таймера." style="text;html=1;whiteSpace=wrap;align=left;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_note_bracket" value="" style="shape=mxgraph.flowchart.annotation_2;html=1;strokeColor=#8a96a5;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1035" width="22" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="external-operation_note" value="Одна сохранённая операция; provider, id и body неизменны. UNKNOWN сначала сверяется. Fencing защищает локальную запись, не отменяет ушедший HTTP. Ответ с ошибкой классифицируется до повтора." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;fontColor=#405367;" vertex="1" parent="1">
+          <mxGeometry x="72" y="1035" width="1125" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

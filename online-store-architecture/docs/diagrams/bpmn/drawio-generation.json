@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-07",
+  "plugin": "draw.io",
+  "shapeLibrary": "BPMN 2.0",
+  "desktopVersion": "31.7.0",
+  "diagrams": [
+    {
+      "key": "catalog-sync",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "stock-sync",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "checkout",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "reservation",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "payment",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "shipment",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "cancellation",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "return",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "quote-validation",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    },
+    {
+      "key": "external-operation",
+      "buildId": "1810c2d@2026-12-04T13:43:38.707Z",
+      "created": true
+    }
+  ],
+  "postprocessing": "Connector geometry synchronized with BPMN DI; topology validated"
+}
