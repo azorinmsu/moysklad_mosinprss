@@ -1,17 +1,25 @@
 package dev.gclab.context;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-@Tag("student")
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 class StudentTask08Test {
+    @AfterEach
+    void cleanup() {
+        OrderContextService.resetForTests();
+    }
+
     @Test
-    @Disabled("Снимите @Disabled и тег student после реализации проверки")
     void shouldRemoveContextAfterSuccessfulRequest() {
-        // Arrange
-        // Act
-        // Assert
-        throw new UnsupportedOperationException("TODO: после handle() контекст текущего потока должен быть пуст, в том числе при исключении");
+        OrderContextService service = new OrderContextService(128);
+        assertThat(service.handle("order-1")).isNull();
+        assertThat(service.current()).isNull();
+
+        assertThatThrownBy(() -> service.handle("fail-2"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(service.current()).isNull();
     }
 }

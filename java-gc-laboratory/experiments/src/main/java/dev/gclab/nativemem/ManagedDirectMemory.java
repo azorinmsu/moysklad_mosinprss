@@ -1,20 +1,47 @@
 package dev.gclab.nativemem;
 
-/**
- * Student entry point for task 9. Allocate native memory and release it deterministically.
- */
+import sun.misc.Unsafe;
+
+import java.lang.reflect.Field;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ManagedDirectMemory implements AutoCloseable {
-    public void allocate(int bytes) {
-        throw new UnsupportedOperationException(
-                "TODO: выделите native-память так, чтобы её можно было освободить в close()");
+    private static final Unsafe UNSAFE = resolveUnsafe();
+    private final List<ByteBuffer> buffers = new ArrayList<>();
+    private long retainedBytes;
+
+    public synchronized void allocate(int bytes) {
+        if (bytes <= 0) {
+            throw new IllegalArgumentException("bytes must be positive");
+        }
+        ByteBuffer buffer = ByteBuffer.allocateDirect(bytes);
+        buffer.put(0, (byte) 1);
+        buffers.add(buffer);
+        retainedBytes += bytes;
     }
 
-    public long retainedBytes() {
-        throw new UnsupportedOperationException("TODO: сколько native-байтов ещё удерживается");
+    public synchronized long retainedBytes() {
+        return retainedBytes;
     }
 
     @Override
-    public void close() {
-        throw new UnsupportedOperationException("TODO: освободите native-память");
+    public synchronized void close() {
+        for (ByteBuffer buffer : buffers) {
+            UNSAFE.invokeCleaner(buffer);
+        }
+        buffers.clear();
+        retainedBytes = 0;
+    }
+
+    private static Unsafe resolveUnsafe() {
+        try {
+            Field field = Unsafe.class.getDeclaredField("theUnsafe");
+            field.setAccessible(true);
+            return (Unsafe) field.get(null);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Unable to access Unsafe for direct buffer cleanup", exception);
+        }
     }
 }

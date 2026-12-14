@@ -1,14 +1,16 @@
 package dev.gclab.nativemem;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Baseline starts a new platform thread for every accepted task and never stops it. */
 public final class ThreadLeakSimulator implements AutoCloseable {
-    private final List<Thread> threads = new ArrayList<>();
+    private final List<Thread> threads = Collections.synchronizedList(new ArrayList<>());
+    private final List<ExecutorService> executors = Collections.synchronizedList(new ArrayList<>());
     private final AtomicInteger started = new AtomicInteger();
 
     public int startUncontrolled(int count) {
@@ -28,15 +30,26 @@ public final class ThreadLeakSimulator implements AutoCloseable {
     }
 
     public ExecutorService createControlled(int limit) {
-        throw new UnsupportedOperationException(
-                "TODO: верните пул фиксированного размера и останавливайте его в close()");
+        if (limit <= 0) {
+            throw new IllegalArgumentException("limit must be positive");
+        }
+        ExecutorService executor = Executors.newFixedThreadPool(limit, runnable -> {
+            Thread thread = new Thread(runnable, "controlled-" + started.incrementAndGet());
+            thread.setDaemon(true);
+            threads.add(thread);
+            return thread;
+        });
+        executors.add(executor);
+        return executor;
     }
 
     public int liveThreads() {
         int live = 0;
-        for (Thread thread : threads) {
-            if (thread.isAlive()) {
-                live++;
+        synchronized (threads) {
+            for (Thread thread : threads) {
+                if (thread.isAlive()) {
+                    live++;
+                }
             }
         }
         return live;
@@ -44,17 +57,25 @@ public final class ThreadLeakSimulator implements AutoCloseable {
 
     @Override
     public void close() {
-        for (Thread thread : threads) {
-            thread.interrupt();
-        }
-        for (Thread thread : threads) {
-            try {
-                thread.join(200);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
+        synchronized (executors) {
+            for (ExecutorService executor : executors) {
+                executor.shutdownNow();
             }
+            executors.clear();
         }
-        threads.clear();
+        synchronized (threads) {
+            for (Thread thread : threads) {
+                thread.interrupt();
+            }
+            for (Thread thread : threads) {
+                try {
+                    thread.join(200);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            threads.clear();
+        }
     }
 
     public static boolean awaitTermination(ExecutorService executor) throws InterruptedException {

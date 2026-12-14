@@ -39,7 +39,6 @@ public final class ClassLoaderLeakSimulator {
     }
 
     public void releaseAll() {
-        throw new UnsupportedOperationException(
-                "TODO: уберите сильные ссылки на ClassLoader, чтобы классы могли быть выгружены");
+        loaders.clear();
     }
 }

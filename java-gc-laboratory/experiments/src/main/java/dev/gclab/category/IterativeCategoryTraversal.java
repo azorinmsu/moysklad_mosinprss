@@ -2,9 +2,24 @@ package dev.gclab.category;
 
 import dev.gclab.domain.Category;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public final class IterativeCategoryTraversal {
     public int count(Category root) {
-        throw new UnsupportedOperationException(
-                "TODO: обойдите дерево итеративно через ArrayDeque и верните число узлов");
+        if (root == null) {
+            return 0;
+        }
+        int total = 0;
+        Deque<Category> stack = new ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            Category node = stack.pop();
+            total++;
+            for (Category child : node.children()) {
+                stack.push(child);
+            }
+        }
+        return total;
     }
 }

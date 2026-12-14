@@ -1,17 +1,39 @@
 package dev.gclab.nativemem;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Tag("student")
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 class StudentTask09Test {
     @Test
-    @Disabled("Снимите @Disabled и тег student после реализации проверки")
-    void shouldRespectDirectMemoryBudgetAfterOptimization() {
-        // Arrange
-        // Act
-        // Assert
-        throw new UnsupportedOperationException("TODO: выделите direct memory и освободите её в close()");
+    void shouldRespectDirectMemoryBudgetAfterOptimization() throws Exception {
+        long before = MemoryBeans.directUsed();
+
+        try (ManagedDirectMemory memory = new ManagedDirectMemory()) {
+            memory.allocate(256 * 1024);
+            assertThat(memory.retainedBytes()).isEqualTo(256 * 1024L);
+            assertThat(MemoryBeans.directUsed()).isGreaterThan(before);
+            memory.close();
+            assertThat(memory.retainedBytes()).isZero();
+            assertThat(MemoryBeans.directUsed()).isLessThanOrEqualTo(before);
+        }
+
+        ClassLoaderLeakSimulator loaderSimulator = new ClassLoaderLeakSimulator();
+        loaderSimulator.load(2);
+        loaderSimulator.releaseAll();
+        assertThat(loaderSimulator.retainedLoaders()).isZero();
+
+        try (ThreadLeakSimulator threadSimulator = new ThreadLeakSimulator()) {
+            ExecutorService executor = threadSimulator.createControlled(2);
+            AtomicInteger executed = new AtomicInteger();
+            for (int i = 0; i < 6; i++)
+                executor.submit(executed::incrementAndGet);
+
+            assertThat(ThreadLeakSimulator.awaitTermination(executor)).isTrue();
+            assertThat(executed).hasValue(6);
+        }
     }
 }

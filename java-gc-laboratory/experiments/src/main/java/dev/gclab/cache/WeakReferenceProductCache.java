@@ -11,48 +11,49 @@ public final class WeakReferenceProductCache implements ProductCache {
     final ConcurrentHashMap<UUID, KeyedWeakReference<Product>> entries = new ConcurrentHashMap<>();
     final ReferenceQueue<Product> queue = new ReferenceQueue<>();
     final ProductRepository repository;
+    private final ReferenceCacheCore<KeyedWeakReference<Product>> core;
 
     public WeakReferenceProductCache(ProductRepository repository) {
         this.repository = repository;
+        this.core = new ReferenceCacheCore<>(
+                entries, queue, repository, KeyedWeakReference::new, KeyedWeakReference::key);
     }
 
     @Override
     public Product get(UUID id) {
-        throw new UnsupportedOperationException(
-                "TODO: верните живое значение или заново загрузите товар, если WeakReference очищена");
+        return core.get(id);
     }
 
     @Override
     public void put(UUID id, Product product) {
-        throw new UnsupportedOperationException("TODO: сохраните KeyedWeakReference");
+        core.put(id, product);
     }
 
     @Override
     public int size() {
-        throw new UnsupportedOperationException("TODO: число записей карты");
+        return core.size();
     }
 
     @Override
     public long liveValues() {
-        throw new UnsupportedOperationException("TODO: число живых значений");
+        return core.liveValues();
     }
 
     public long clearedReferences() {
-        throw new UnsupportedOperationException("TODO: сколько ссылок снято через ReferenceQueue");
+        return core.clearedReferences();
     }
 
     public void drainReferenceQueue() {
-        throw new UnsupportedOperationException(
-                "TODO: не удаляйте новую запись, если в очереди оказалась старая ссылка того же ключа");
+        core.drainReferenceQueue();
     }
 
     @Override
     public CacheStats stats() {
-        throw new UnsupportedOperationException("TODO: соберите CacheStats");
+        return core.stats();
     }
 
     @Override
     public void clear() {
-        entries.clear();
+        core.clear();
     }
 }

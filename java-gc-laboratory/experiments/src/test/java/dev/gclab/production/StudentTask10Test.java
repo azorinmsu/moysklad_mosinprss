@@ -1,17 +1,26 @@
 package dev.gclab.production;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Tag;
+import dev.gclab.data.EmulatedProductRepository;
 import org.junit.jupiter.api.Test;
 
-@Tag("student")
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 class StudentTask10Test {
     @Test
-    @Disabled("Снимите @Disabled и тег student после реализации проверки")
     void shouldMaintainStableRetainedMemory() {
-        // Arrange
-        // Act
-        // Assert
-        throw new UnsupportedOperationException("TODO: после серии заказов кеш, отчёты и число потоков должны быть ограничены");
+        EmulatedProductRepository repository = new EmulatedProductRepository(30, 32, 0);
+        try (ProductionOrderPipeline pipeline = new ProductionOrderPipeline(repository)) {
+            BigDecimal total = BigDecimal.ZERO;
+            for (int i = 0; i < 30; i++)
+                total = total.add(pipeline.handle(repository.factory().idForIndex(i % 15), 2));
+
+            assertThat(total.signum()).isPositive();
+            assertThat(pipeline.cachedProducts()).isLessThanOrEqualTo(8);
+            assertThat(pipeline.retainedReportBuffers()).isLessThanOrEqualTo(8);
+            assertThat(pipeline.startedWorkers()).isLessThanOrEqualTo(4);
+            assertThat(pipeline.currentContext()).isNull();
+        }
     }
 }

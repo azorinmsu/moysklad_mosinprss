@@ -7,56 +7,53 @@ import java.lang.ref.ReferenceQueue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Skeleton for task 7. Keep the fields: acceptance tests clear individual references
- * and then call {@link #drainReferenceQueue()}.
- */
 public final class SoftReferenceProductCache implements ProductCache {
     final ConcurrentHashMap<UUID, KeyedSoftReference<Product>> entries = new ConcurrentHashMap<>();
     final ReferenceQueue<Product> queue = new ReferenceQueue<>();
     final ProductRepository repository;
+    private final ReferenceCacheCore<KeyedSoftReference<Product>> core;
 
     public SoftReferenceProductCache(ProductRepository repository) {
         this.repository = repository;
+        this.core = new ReferenceCacheCore<>(
+                entries, queue, repository, KeyedSoftReference::new, KeyedSoftReference::key);
     }
 
     @Override
     public Product get(UUID id) {
-        throw new UnsupportedOperationException(
-                "TODO: верните живое значение или заново загрузите товар, если SoftReference очищена");
+        return core.get(id);
     }
 
     @Override
     public void put(UUID id, Product product) {
-        throw new UnsupportedOperationException("TODO: сохраните KeyedSoftReference в entries и очередь queue");
+        core.put(id, product);
     }
 
     @Override
     public int size() {
-        throw new UnsupportedOperationException("TODO: число записей карты, включая очищенные ссылки");
+        return core.size();
     }
 
     @Override
     public long liveValues() {
-        throw new UnsupportedOperationException("TODO: число записей, у которых reference.get() не null");
+        return core.liveValues();
     }
 
     public long clearedReferences() {
-        throw new UnsupportedOperationException("TODO: сколько ссылок снято через ReferenceQueue");
+        return core.clearedReferences();
     }
 
     public void drainReferenceQueue() {
-        throw new UnsupportedOperationException(
-                "TODO: удаляйте только ту запись, чья ссылка совпадает с экземпляром из очереди");
+        core.drainReferenceQueue();
     }
 
     @Override
     public CacheStats stats() {
-        throw new UnsupportedOperationException("TODO: соберите CacheStats");
+        return core.stats();
     }
 
     @Override
     public void clear() {
-        entries.clear();
+        core.clear();
     }
 }
