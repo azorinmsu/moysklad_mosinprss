@@ -1,0 +1,44 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: order-processing-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: order-processing
+      task_id: ${LAB_TASK_ID:app}
+      experiment_id: ${LAB_EXPERIMENT_ID:local}
+      garbage_collector: ${LAB_GC:unset}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 10ms, 50ms, 100ms, 200ms, 500ms, 1s
+
+lab:
+  payload-bytes: ${LAB_PAYLOAD_BYTES:1024}
+  repository-delay-nanos: ${LAB_REPOSITORY_DELAY_NANOS:0}
+  context-bytes: ${LAB_CONTEXT_BYTES:4096}
+  product-seed: ${LAB_PRODUCT_SEED:42}
+
+budgets:
+  container-memory: 2g
+  max-heap: 1g
+  cpu: 4
+  target-rps: 500
+  request-p99-ms: 100
+  gc-pause-p99-ms: 20
+  gc-pause-max-ms: 100
+  stw-ratio: 0.01
+  full-duration: 30m

@@ -1,0 +1,61 @@
+services:
+  application:
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:+UseG1GC -Xms256m -Xmx512m}
+      LAB_TASK_ID: ${LAB_TASK_ID:-app}
+      LAB_EXPERIMENT_ID: ${LAB_EXPERIMENT_ID:-local}
+      LAB_GC: ${LAB_GC:-g1}
+      SERVER_PORT: "8080"
+    cpus: ${APP_CPUS:-2}
+    mem_limit: ${APP_MEMORY:-1g}
+    volumes:
+      - ./results:/results
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  k6:
+    profiles: ["load"]
+    image: grafana/k6:0.57.0
+    depends_on:
+      application:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://application:8080
+      PROFILE: ${K6_PROFILE:-smoke}
+    volumes:
+      - ./load-testing/k6:/scripts:ro
+      - ./results:/results
+    entrypoint: ["k6", "run", "--summary-export", "/results/k6-summary.json", "/scripts/${K6_SCRIPT:-task-01.js}"]
